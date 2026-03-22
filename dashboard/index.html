@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orchestra AI — Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a2e;
+    --surface: #16162a;
+    --surface2: #1e1e36;
+    --border: #2a2a4a;
+    --border2: #3a3a5a;
+    --text: #e8e8f0;
+    --text2: #9090b0;
+    --text3: #6a6a8a;
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --green-bg: rgba(52,211,153,.1);
+    --orange: #fb923c;
+    --orange-bg: rgba(251,146,60,.1);
+    --pink: #f472b6;
+    --cyan: #22d3ee;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --blue: #60a5fa;
+    --blue-bg: rgba(96,165,250,.1);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; min-height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 10;
+  }
+  .sidebar .logo {
+    padding: 0 1.5rem;
+    font-weight: 800;
+    font-size: 1.2rem;
+    background: linear-gradient(135deg, var(--accent), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: .3rem;
+  }
+  .sidebar .logo-sub {
+    padding: 0 1.5rem;
+    font-size: .7rem;
+    color: var(--text3);
+    margin-bottom: 2rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  .sidebar .section-title {
+    padding: 0 1.5rem;
+    font-size: .65rem;
+    font-weight: 700;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin: 1.5rem 0 .5rem;
+  }
+
+  .sidebar .nav-item {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .6rem 1.5rem;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: .85rem;
+    font-weight: 500;
+    transition: all .15s;
+    border-left: 3px solid transparent;
+  }
+  .sidebar .nav-item:hover {
+    background: rgba(124,92,252,.05);
+    color: var(--text);
+  }
+  .sidebar .nav-item.active {
+    background: rgba(124,92,252,.1);
+    color: var(--accent2);
+    border-left-color: var(--accent);
+  }
+  .sidebar .nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+
+  .sidebar .agent-list { margin-top: .5rem; }
+  .sidebar .agent-item {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .5rem 1.5rem .5rem 2rem;
+    font-size: .8rem;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .sidebar .agent-item:hover { color: var(--text); }
+  .sidebar .agent-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .sidebar .agent-dot.active { animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+    50% { opacity: .7; box-shadow: 0 0 0 4px transparent; }
+  }
+
+  .sidebar .bottom {
+    margin-top: auto;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .sidebar .bottom .refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: .5rem .8rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: .75rem;
+    font-family: inherit;
+    width: 100%;
+    justify-content: center;
+    transition: all .15s;
+  }
+  .sidebar .bottom .refresh-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent2);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 260px;
+    flex: 1;
+    padding: 2rem;
+    max-width: 1200px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+  .header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .header .project-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: .4rem 1rem;
+    border-radius: 20px;
+    font-size: .8rem;
+    color: var(--text2);
+  }
+
+  /* ── STAT CARDS ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    transition: border-color .2s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-card .label {
+    font-size: .7rem;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: .4rem;
+  }
+  .stat-card .value {
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+  .stat-card .sub {
+    font-size: .75rem;
+    color: var(--text2);
+    margin-top: .2rem;
+  }
+
+  /* ── TAB BAR ── */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .tab {
+    padding: .7rem 1.2rem;
+    font-size: .85rem;
+    font-weight: 500;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .15s;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active {
+    color: var(--accent2);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── AGENT CARDS ── */
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .agent-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .agent-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .agent-card .glow {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+  .agent-card .avatar {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: .9rem;
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+  .agent-card .agent-name {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: .2rem;
+  }
+  .agent-card .agent-status {
+    font-size: .75rem;
+    margin-bottom: .8rem;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  .agent-card .agent-status .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .agent-card .strengths {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin-bottom: 1rem;
+  }
+  .agent-card .strength-tag {
+    font-size: .65rem;
+    padding: .2rem .5rem;
+    border-radius: 4px;
+    background: var(--bg3);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .agent-card .agent-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: .75rem;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    padding-top: .8rem;
+    margin-top: .5rem;
+  }
+  .agent-card .agent-stats strong {
+    color: var(--text2);
+    font-weight: 600;
+  }
+  .agent-card .launch-cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem;
+    background: var(--bg);
+    padding: .3rem .6rem;
+    border-radius: 4px;
+    color: var(--text3);
+    margin-top: .5rem;
+    display: inline-block;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .timeline-item {
+    display: flex;
+    gap: 1rem;
+    padding: .8rem 0;
+    position: relative;
+  }
+  .timeline-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+    margin-top: .3rem;
+    margin-left: 13px;
+    z-index: 1;
+  }
+  .timeline-dot.active {
+    border-color: var(--green);
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(52,211,153,.4);
+  }
+  .timeline-dot.completed {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .timeline-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    flex: 1;
+  }
+  .timeline-body .turn-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .5rem;
+  }
+  .timeline-body .turn-title {
+    font-weight: 600;
+    font-size: .9rem;
+  }
+  .timeline-body .turn-time {
+    font-size: .7rem;
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .timeline-body .turn-agent {
+    font-size: .75rem;
+    padding: .15rem .5rem;
+    border-radius: 4px;
+    display: inline-block;
+    font-weight: 600;
+    margin-bottom: .3rem;
+  }
+  .timeline-body .turn-report {
+    font-size: .8rem;
+    color: var(--text2);
+    margin-top: .4rem;
+  }
+
+  /* ── REPORTS TAB ── */
+  .reports-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 1rem;
+    min-height: 400px;
+  }
+  .reports-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .reports-list .list-header {
+    padding: .8rem 1rem;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-item {
+    padding: .8rem 1rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+    font-size: .8rem;
+  }
+  .report-item:hover { background: var(--bg3); }
+  .report-item.active { background: rgba(124,92,252,.1); border-left: 3px solid var(--accent); }
+  .report-item .report-name { font-weight: 600; margin-bottom: .2rem; }
+  .report-item .report-meta { font-size: .7rem; color: var(--text3); }
+
+  .report-viewer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+  .report-viewer .report-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-bottom: .8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-viewer .report-content {
+    font-size: .85rem;
+    line-height: 1.7;
+    color: var(--text2);
+    white-space: pre-wrap;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .report-viewer .report-content h1,
+  .report-viewer .report-content h2,
+  .report-viewer .report-content h3 {
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text3);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state h3 { color: var(--text2); margin-bottom: .5rem; }
+  .empty-state p { font-size: .85rem; max-width: 400px; margin: 0 auto; }
+  .empty-state code {
+    background: var(--bg3);
+    padding: .2rem .5rem;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .8rem;
+    color: var(--accent2);
+  }
+
+  /* ── QUICK ACTIONS ── */
+  .quick-actions {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+  }
+  .action-btn {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .5rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: .8rem;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .action-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent2);
+    background: rgba(124,92,252,.05);
+  }
+  .action-btn .icon { font-size: .9rem; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .agent-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<script>/*__ORCHESTRA_DATA__*/</script>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">Orchestra AI</div>
+    <div class="logo-sub">Agent Orchestrator</div>
+
+    <div class="section-title">Navigation</div>
+    <div class="nav-item active" data-tab="overview">
+      <span class="icon">&#9776;</span> Overview
+    </div>
+    <div class="nav-item" data-tab="agents">
+      <span class="icon">&#9881;</span> Agent Manager
+    </div>
+    <div class="nav-item" data-tab="reports">
+      <span class="icon">&#9998;</span> Update Reports
+    </div>
+    <div class="nav-item" data-tab="timeline">
+      <span class="icon">&#8987;</span> Turn Timeline
+    </div>
+
+    <div class="section-title">Agents</div>
+    <div class="agent-list" id="sidebarAgents"></div>
+
+    <div class="bottom">
+      <button class="refresh-btn" onclick="refreshData()">
+        &#8635; Refresh Data
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="header">
+      <h1 id="pageTitle">Overview</h1>
+      <div class="project-badge" id="projectBadge">Loading...</div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats" id="statsCards">
+      <div class="stat-card">
+        <div class="label">Total Turns</div>
+        <div class="value" id="statTurns">0</div>
+        <div class="sub">across all agents</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Active Agent</div>
+        <div class="value" id="statAgent" style="font-size:1.2rem">—</div>
+        <div class="sub" id="statAgentSub">no active turn</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Current Turn</div>
+        <div class="value" id="statCurrentTurn">—</div>
+        <div class="sub" id="statTurnSub">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Agents Available</div>
+        <div class="value" id="statAgentCount">3</div>
+        <div class="sub">Claude · Codex · Gemini</div>
+      </div>
+    </div>
+
+    <!-- TAB CONTENT: OVERVIEW -->
+    <div class="tab-content active" id="tab-overview">
+      <div class="quick-actions">
+        <button class="action-btn" onclick="copyCmd('orchestra switch claude')">
+          <span class="icon">&#9654;</span> Switch to Claude
+        </button>
+        <button class="action-btn" onclick="copyCmd('orchestra switch codex')">
+          <span class="icon">&#9654;</span> Switch to Codex
+        </button>
+        <button class="action-btn" onclick="copyCmd('orchestra switch gemini')">
+          <span class="icon">&#9654;</span> Switch to Gemini
+        </button>
+        <button class="action-btn" onclick="copyCmd('orchestra end-turn')">
+          <span class="icon">&#9632;</span> End Turn
+        </button>
+      </div>
+
+      <h3 style="font-size:.9rem; color:var(--text2); margin-bottom:1rem;">Recent Activity</h3>
+      <div class="timeline" id="overviewTimeline"></div>
+      <div class="empty-state" id="overviewEmpty" style="display:none;">
+        <div class="icon">&#127925;</div>
+        <h3>No turns yet</h3>
+        <p>Start your first turn by running<br><code>orchestra switch claude</code></p>
+      </div>
+    </div>
+
+    <!-- TAB CONTENT: AGENTS -->
+    <div class="tab-content" id="tab-agents">
+      <div class="agent-grid" id="agentGrid"></div>
+    </div>
+
+    <!-- TAB CONTENT: REPORTS -->
+    <div class="tab-content" id="tab-reports">
+      <div class="reports-grid">
+        <div class="reports-list">
+          <div class="list-header">Update Reports</div>
+          <div id="reportsList"></div>
+        </div>
+        <div class="report-viewer">
+          <div class="report-title" id="reportTitle">Select a report</div>
+          <div class="report-content" id="reportContent">Click on a report from the left panel to view its contents.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB CONTENT: TIMELINE -->
+    <div class="tab-content" id="tab-timeline">
+      <div class="timeline" id="fullTimeline"></div>
+      <div class="empty-state" id="timelineEmpty" style="display:none;">
+        <div class="icon">&#8987;</div>
+        <h3>No turns recorded</h3>
+        <p>Turn history will appear here as agents take turns working on the project.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+let data = window.__ORCHESTRA__ || {
+  config: { projectName: 'No Project', createdAt: new Date().toISOString() },
+  state: { currentAgent: null, currentTurn: 0, totalTurns: 0, isActive: false },
+  agents: [],
+  turns: [],
+  reports: {}
+};
+
+// Agent color map
+const agentColors = {};
+function getAgentColor(agentId) {
+  if (agentColors[agentId]) return agentColors[agentId];
+  const agent = data.agents.find(a => a.id === agentId);
+  const color = agent?.color || '#7c5cfc';
+  agentColors[agentId] = color;
+  return color;
+}
+
+function getAgentName(agentId) {
+  const agent = data.agents.find(a => a.id === agentId);
+  return agent?.name || agentId;
+}
+
+function getAgentShortName(agentId) {
+  const agent = data.agents.find(a => a.id === agentId);
+  return agent?.shortName || '??';
+}
+
+// ── RENDER ──
+function render() {
+  // Project badge
+  document.getElementById('projectBadge').textContent = data.config.projectName;
+
+  // Stats
+  document.getElementById('statTurns').textContent = data.state.totalTurns || 0;
+  document.getElementById('statAgentCount').textContent = data.agents.length;
+
+  if (data.state.isActive && data.state.currentAgent) {
+    const name = getAgentName(data.state.currentAgent);
+    document.getElementById('statAgent').textContent = name;
+    document.getElementById('statAgent').style.color = getAgentColor(data.state.currentAgent);
+    document.getElementById('statAgentSub').textContent = 'currently working';
+    document.getElementById('statCurrentTurn').textContent = '#' + data.state.currentTurn;
+    document.getElementById('statTurnSub').textContent = 'in progress';
+  } else {
+    document.getElementById('statAgent').textContent = '—';
+    document.getElementById('statAgent').style.color = 'var(--text3)';
+    document.getElementById('statAgentSub').textContent = 'no active turn';
+    document.getElementById('statCurrentTurn').textContent = data.state.totalTurns > 0 ? '#' + data.state.totalTurns : '—';
+    document.getElementById('statTurnSub').textContent = data.state.totalTurns > 0 ? 'last completed' : '—';
+  }
+
+  // Sidebar agents
+  const sidebarAgents = document.getElementById('sidebarAgents');
+  sidebarAgents.innerHTML = '';
+  for (const agent of data.agents) {
+    const isActive = data.state.isActive && data.state.currentAgent === agent.id;
+    const div = document.createElement('div');
+    div.className = 'agent-item';
+    div.innerHTML = `
+      <span class="agent-dot ${isActive ? 'active' : ''}" style="background:${agent.color}; color:${agent.color};"></span>
+      <span>${agent.name}</span>
+    `;
+    sidebarAgents.appendChild(div);
+  }
+
+  renderTimeline();
+  renderAgents();
+  renderReports();
+}
+
+function renderTimeline() {
+  const container = document.getElementById('overviewTimeline');
+  const fullContainer = document.getElementById('fullTimeline');
+
+  if (data.turns.length === 0) {
+    container.style.display = 'none';
+    document.getElementById('overviewEmpty').style.display = '';
+    fullContainer.style.display = 'none';
+    document.getElementById('timelineEmpty').style.display = '';
+    return;
+  }
+
+  container.style.display = '';
+  document.getElementById('overviewEmpty').style.display = 'none';
+  fullContainer.style.display = '';
+  document.getElementById('timelineEmpty').style.display = 'none';
+
+  const recentTurns = [...data.turns].reverse().slice(0, 5);
+  container.innerHTML = buildTimelineHTML(recentTurns);
+
+  const allTurns = [...data.turns].reverse();
+  fullContainer.innerHTML = buildTimelineHTML(allTurns);
+}
+
+function buildTimelineHTML(turns) {
+  return turns.map(turn => {
+    const color = getAgentColor(turn.agent);
+    const isActive = turn.status === 'active';
+    const dotClass = isActive ? 'active' : 'completed';
+    const time = new Date(turn.startedAt).toLocaleString();
+    let duration = '';
+    if (turn.endedAt) {
+      const ms = new Date(turn.endedAt) - new Date(turn.startedAt);
+      const mins = Math.round(ms / 60000);
+      duration = mins > 0 ? `${mins}m` : '<1m';
+    } else {
+      duration = 'ongoing';
+    }
+
+    return `
+      <div class="timeline-item">
+        <div class="timeline-dot ${dotClass}" style="border-color:${color}; background:${isActive ? color : color};"></div>
+        <div class="timeline-body">
+          <div class="turn-header">
+            <span class="turn-title">Turn #${turn.turn}</span>
+            <span class="turn-time">${time} · ${duration}</span>
+          </div>
+          <span class="turn-agent" style="background:${color}22; color:${color};">${turn.agentName || getAgentName(turn.agent)}</span>
+          ${turn.report ? `<div class="turn-report">${escapeHtml(turn.report)}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAgents() {
+  const grid = document.getElementById('agentGrid');
+  grid.innerHTML = '';
+
+  for (const agent of data.agents) {
+    const isActive = data.state.isActive && data.state.currentAgent === agent.id;
+    const card = document.createElement('div');
+    card.className = 'agent-card';
+    card.innerHTML = `
+      <div class="glow" style="background:linear-gradient(90deg, ${agent.color}, transparent);"></div>
+      <div class="avatar" style="background:${agent.color};">${agent.shortName}</div>
+      <div class="agent-name">${agent.name}</div>
+      <div class="agent-status">
+        <span class="dot" style="background:${isActive ? 'var(--green)' : 'var(--text3)'};"></span>
+        <span style="color:${isActive ? 'var(--green)' : 'var(--text3)'};">${isActive ? 'Currently Active' : 'Idle'}</span>
+      </div>
+      <div class="strengths">
+        ${(agent.strengths || []).map(s => `<span class="strength-tag">${s}</span>`).join('')}
+      </div>
+      <div class="agent-stats">
+        <span><strong>${agent.turnsPlayed || 0}</strong> turns</span>
+        <span><strong>${agent.linesContributed || 0}</strong> lines</span>
+      </div>
+      <div class="launch-cmd">$ orchestra switch ${agent.command}</div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+function renderReports() {
+  const list = document.getElementById('reportsList');
+  list.innerHTML = '';
+
+  const reportKeys = Object.keys(data.reports);
+  if (reportKeys.length === 0) {
+    list.innerHTML = '<div class="report-item"><div class="report-name" style="color:var(--text3)">No reports yet</div></div>';
+    return;
+  }
+
+  for (const key of reportKeys) {
+    const item = document.createElement('div');
+    item.className = 'report-item';
+    item.innerHTML = `
+      <div class="report-name">${key.replace('.md', '')}</div>
+      <div class="report-meta">${data.reports[key].length} chars</div>
+    `;
+    item.onclick = () => {
+      document.querySelectorAll('.report-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      document.getElementById('reportTitle').textContent = key.replace('.md', '');
+      document.getElementById('reportContent').textContent = data.reports[key];
+    };
+    list.appendChild(item);
+  }
+}
+
+// ── TAB NAVIGATION ──
+document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+  item.addEventListener('click', () => {
+    const tab = item.dataset.tab;
+
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+
+    const titles = { overview: 'Overview', agents: 'Agent Manager', reports: 'Update Reports', timeline: 'Turn Timeline' };
+    document.getElementById('pageTitle').textContent = titles[tab] || 'Overview';
+  });
+});
+
+// ── UTILS ──
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function copyCmd(cmd) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    // Brief visual feedback
+    const btn = event.target.closest('.action-btn');
+    const origText = btn.innerHTML;
+    btn.innerHTML = '<span class="icon">&#10003;</span> Copied!';
+    btn.style.borderColor = 'var(--green)';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => {
+      btn.innerHTML = origText;
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }, 1500);
+  });
+}
+
+async function refreshData() {
+  try {
+    const res = await fetch('/api/data');
+    data = await res.json();
+    render();
+  } catch (err) {
+    console.error('Refresh failed:', err);
+  }
+}
+
+// Auto-refresh every 10 seconds
+setInterval(refreshData, 10000);
+
+// Initial render
+render();
+</script>
+</body>
+</html>

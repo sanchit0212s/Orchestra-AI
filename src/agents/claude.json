@@ -1,0 +1,13 @@
+{
+  "id": "claude-code",
+  "name": "Claude Code",
+  "shortName": "CC",
+  "color": "#7c5cfc",
+  "command": "claude",
+  "instructionFile": "CLAUDE.md",
+  "strengths": ["Architecture", "Refactoring", "Debugging", "Code Review", "Documentation"],
+  "description": "Anthropic's CLI coding agent. Strong at architecture, complex refactoring, and deep reasoning.",
+  "type": "cli",
+  "installCheck": "claude --version",
+  "website": "https://claude.ai"
+}

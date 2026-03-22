@@ -1,0 +1,13 @@
+{
+  "id": "openai-codex",
+  "name": "OpenAI Codex",
+  "shortName": "OX",
+  "color": "#34d399",
+  "command": "codex",
+  "instructionFile": "AGENTS.md",
+  "strengths": ["Logic", "Algorithms", "API Integration", "Data Processing", "Testing"],
+  "description": "OpenAI's CLI coding agent. Strong at logic-heavy code, algorithms, and API integrations.",
+  "type": "cli",
+  "installCheck": "codex --version",
+  "website": "https://openai.com"
+}

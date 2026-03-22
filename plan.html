@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orchestra AI — The Plan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a2e;
+    --surface: #16162a;
+    --border: #2a2a4a;
+    --text: #e8e8f0;
+    --text2: #9090b0;
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --cyan: #22d3ee;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --blue: #60a5fa;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  nav .logo {
+    font-weight: 800; font-size: 1.3rem;
+    background: linear-gradient(135deg, var(--accent), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  nav .logo span { font-size: 1.5rem; -webkit-text-fill-color: initial; }
+  nav ul { list-style:none; display:flex; gap:1.5rem; }
+  nav ul li a {
+    color: var(--text2); text-decoration:none; font-size:.85rem; font-weight:500;
+    transition: color .2s;
+  }
+  nav ul li a:hover, nav ul li a.active { color: var(--accent2); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(ellipse at 50% 30%, rgba(124,92,252,.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 60%, rgba(244,114,182,.06) 0%, transparent 50%);
+    animation: heroPulse 8s ease-in-out infinite alternate;
+  }
+  @keyframes heroPulse {
+    0% { opacity:.6; transform: scale(1); }
+    100% { opacity:1; transform: scale(1.05); }
+  }
+  .hero h1 {
+    font-size: 4.5rem; font-weight: 900; line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 50%, var(--pink) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    position: relative; z-index:1;
+  }
+  .hero .tagline {
+    font-size: 1.35rem; color: var(--text2); margin-top: 1.2rem;
+    max-width: 650px; line-height: 1.7; position: relative; z-index:1;
+  }
+  .hero .tagline strong { color: var(--accent2); font-weight: 600; }
+  .hero .scroll-hint {
+    margin-top: 3rem; color: var(--text2); font-size:.8rem;
+    animation: bounce 2s infinite; position: relative; z-index:1;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(8px); }
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+  section h2 {
+    font-size: 2.2rem; font-weight: 800; margin-bottom: .5rem;
+    background: linear-gradient(90deg, var(--text), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  section .subtitle { color: var(--text2); font-size: 1.05rem; margin-bottom: 2.5rem; }
+
+  /* ── ANALOGY SECTION ── */
+  .analogy-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  .analogy-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+    position: relative; overflow: hidden;
+  }
+  .analogy-card.bad { border-color: rgba(248,113,113,.3); }
+  .analogy-card.good { border-color: rgba(52,211,153,.3); }
+  .analogy-card .badge {
+    display: inline-block; padding: .25rem .75rem; border-radius: 20px;
+    font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    margin-bottom: 1rem;
+  }
+  .analogy-card.bad .badge { background: rgba(248,113,113,.15); color: var(--red); }
+  .analogy-card.good .badge { background: rgba(52,211,153,.15); color: var(--green); }
+  .analogy-card h3 { font-size: 1.3rem; margin-bottom: .75rem; }
+  .analogy-card p { color: var(--text2); line-height: 1.7; font-size: .95rem; }
+  .analogy-card .icon-row {
+    display: flex; gap: .5rem; margin-top: 1.2rem; font-size: 1.8rem;
+  }
+  .analogy-card .visual {
+    margin-top: 1.5rem; padding: 1rem;
+    background: rgba(0,0,0,.3); border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+    color: var(--text2); line-height: 1.8;
+  }
+  .analogy-card .visual .highlight { color: var(--accent2); }
+  .analogy-card .visual .red { color: var(--red); }
+  .analogy-card .visual .green { color: var(--green); }
+
+  /* ── LEVELS ── */
+  .levels-container { position: relative; }
+  .level-track {
+    position: absolute; left: 28px; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--pink), var(--cyan));
+    border-radius: 2px;
+  }
+  .level-item {
+    display: flex; gap: 2rem; margin-bottom: 2.5rem;
+    position: relative;
+  }
+  .level-dot {
+    width: 58px; height: 58px; min-width: 58px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.2rem;
+    z-index: 1;
+  }
+  .level-item:nth-child(1) .level-dot { background: linear-gradient(135deg, var(--accent), #5b3fcc); }
+  .level-item:nth-child(2) .level-dot { background: linear-gradient(135deg, var(--cyan), #0ea5e9); }
+  .level-item:nth-child(3) .level-dot { background: linear-gradient(135deg, var(--green), #10b981); }
+  .level-item:nth-child(4) .level-dot { background: linear-gradient(135deg, var(--orange), #e67e22); }
+  .level-item:nth-child(5) .level-dot { background: linear-gradient(135deg, var(--pink), #db2777); }
+
+  .level-content {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.8rem; flex: 1;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .level-content:hover {
+    transform: translateX(6px);
+    box-shadow: 0 0 30px rgba(124,92,252,.1);
+  }
+  .level-content h3 { font-size: 1.15rem; margin-bottom: .3rem; }
+  .level-content .level-tag {
+    font-size: .7rem; color: var(--accent2); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .level-content p { color: var(--text2); margin-top: .6rem; line-height: 1.7; font-size: .9rem; }
+  .level-content ul {
+    margin-top: .8rem; padding-left: 1.2rem;
+    color: var(--text2); font-size: .9rem; line-height: 1.8;
+  }
+  .level-content ul li::marker { color: var(--accent); }
+
+  /* ── ARCHITECTURE ── */
+  .arch-diagram {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem; margin-top: 1rem;
+    overflow-x: auto;
+  }
+  .arch-layers { display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+  .arch-layer {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    width: 100%;
+  }
+  .arch-box {
+    padding: .8rem 1.4rem; border-radius: 10px;
+    font-size: .8rem; font-weight: 600;
+    text-align: center; min-width: 130px;
+    border: 1px solid transparent;
+    transition: transform .2s;
+  }
+  .arch-box:hover { transform: scale(1.05); }
+  .arch-box.you { background: linear-gradient(135deg, rgba(124,92,252,.2), rgba(124,92,252,.05)); border-color: var(--accent); color: var(--accent2); }
+  .arch-box.dash { background: linear-gradient(135deg, rgba(244,114,182,.15), rgba(244,114,182,.05)); border-color: var(--pink); color: var(--pink); }
+  .arch-box.engine { background: linear-gradient(135deg, rgba(34,211,238,.15), rgba(34,211,238,.05)); border-color: var(--cyan); color: var(--cyan); }
+  .arch-box.agent { background: linear-gradient(135deg, rgba(52,211,153,.15), rgba(52,211,153,.05)); border-color: var(--green); color: var(--green); }
+  .arch-box.fs { background: linear-gradient(135deg, rgba(251,191,36,.15), rgba(251,191,36,.05)); border-color: var(--yellow); color: var(--yellow); }
+  .arch-arrow {
+    color: var(--text2); font-size: 1.2rem; text-align: center; padding: .3rem 0;
+    letter-spacing: .3rem;
+  }
+
+  /* ── FILE TREE ── */
+  .file-tree {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    line-height: 2;
+    color: var(--text2);
+    max-width: 600px;
+  }
+  .file-tree .folder { color: var(--yellow); font-weight: 600; }
+  .file-tree .file { color: var(--text2); }
+  .file-tree .special { color: var(--accent2); }
+  .file-tree .comment { color: #555; font-style: italic; }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow-container {
+    display: flex; align-items: stretch; gap: 0;
+    overflow-x: auto; padding: 1rem 0;
+  }
+  .flow-step {
+    min-width: 180px; padding: 1.2rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; text-align: center;
+    transition: transform .2s, border-color .2s;
+    flex-shrink: 0;
+  }
+  .flow-step:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .flow-step .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .85rem; margin-bottom: .6rem;
+  }
+  .flow-step h4 { font-size: .9rem; margin-bottom: .3rem; }
+  .flow-step p { font-size: .75rem; color: var(--text2); line-height: 1.5; }
+  .flow-arrow {
+    display: flex; align-items: center; color: var(--accent);
+    font-size: 1.5rem; padding: 0 .3rem; flex-shrink: 0;
+  }
+
+  /* ── MOCKUP ── */
+  .mockup-window {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .mockup-titlebar {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .75rem 1rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .mockup-dot { width:12px; height:12px; border-radius:50%; }
+  .mockup-dot.r { background: #ff5f57; }
+  .mockup-dot.y { background: #ffbd2e; }
+  .mockup-dot.g { background: #28ca41; }
+  .mockup-titlebar span { color: var(--text2); font-size:.8rem; margin-left: .5rem; }
+
+  .mockup-body { display: flex; min-height: 520px; }
+  .mockup-sidebar {
+    width: 240px; min-width: 240px;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    padding: 1rem 0;
+  }
+  .mockup-sidebar .section-label {
+    font-size: .65rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text2); padding: .5rem 1rem; font-weight: 600;
+  }
+  .mockup-sidebar .item {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .5rem 1rem; cursor: pointer; font-size: .82rem;
+    color: var(--text2); transition: background .15s;
+  }
+  .mockup-sidebar .item:hover { background: rgba(124,92,252,.08); }
+  .mockup-sidebar .item.active { background: rgba(124,92,252,.12); color: var(--accent2); border-right: 2px solid var(--accent); }
+  .mockup-sidebar .item .dot-status { width:8px; height:8px; border-radius:50%; }
+  .mockup-sidebar .item .dot-status.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .mockup-sidebar .item .dot-status.off { background: var(--text2); opacity:.3; }
+  .mockup-sidebar .item .dot-status.warn { background: var(--orange); }
+
+  .mockup-main { flex:1; padding: 1.5rem; overflow-y: auto; }
+  .mockup-main .top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .mockup-main .top-bar h3 { font-size: 1.1rem; }
+  .mockup-main .top-bar .btn-group { display: flex; gap: .5rem; }
+  .mockup-main .top-bar .btn {
+    padding: .4rem .9rem; border-radius: 8px; font-size: .75rem; font-weight: 600;
+    border: 1px solid var(--border); background: transparent; color: var(--text2);
+    cursor: pointer; transition: all .2s;
+  }
+  .mockup-main .top-bar .btn.primary {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .mockup-main .top-bar .btn:hover { opacity: .8; }
+
+  /* stat cards */
+  .stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem;
+  }
+  .stat-card .label { font-size: .7rem; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; }
+  .stat-card .value { font-size: 1.5rem; font-weight: 800; margin-top: .3rem; }
+  .stat-card:nth-child(1) .value { color: var(--accent2); }
+  .stat-card:nth-child(2) .value { color: var(--green); }
+  .stat-card:nth-child(3) .value { color: var(--cyan); }
+  .stat-card:nth-child(4) .value { color: var(--orange); }
+
+  /* timeline */
+  .timeline { margin-top: 1rem; }
+  .timeline-header {
+    font-size: .75rem; font-weight: 600; color: var(--text2);
+    text-transform: uppercase; letter-spacing: .05em; margin-bottom: .8rem;
+  }
+  .timeline-item {
+    display: flex; gap: .8rem; padding: .7rem 0;
+    border-bottom: 1px solid rgba(42,42,74,.5);
+    font-size: .82rem;
+    align-items: flex-start;
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-item .tl-icon {
+    width: 30px; height: 30px; min-width: 30px;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: .9rem;
+  }
+  .timeline-item .tl-icon.claude { background: rgba(124,92,252,.15); }
+  .timeline-item .tl-icon.codex { background: rgba(52,211,153,.15); }
+  .timeline-item .tl-icon.lovable { background: rgba(244,114,182,.15); }
+  .timeline-item .tl-icon.you-icon { background: rgba(251,191,36,.15); }
+  .timeline-item .tl-body { flex: 1; }
+  .timeline-item .tl-body .name { font-weight: 600; }
+  .timeline-item .tl-body .name.claude-n { color: var(--accent2); }
+  .timeline-item .tl-body .name.codex-n { color: var(--green); }
+  .timeline-item .tl-body .name.lovable-n { color: var(--pink); }
+  .timeline-item .tl-body .name.you-n { color: var(--yellow); }
+  .timeline-item .tl-body .desc { color: var(--text2); }
+  .timeline-item .tl-time { color: var(--text2); font-size: .72rem; white-space: nowrap; }
+
+  /* agent panel */
+  .agent-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.2rem; margin-top: 1rem;
+  }
+  .agent-panel h4 { font-size: .85rem; margin-bottom: .8rem; }
+  .agent-bar {
+    display: flex; align-items: center; gap: .8rem;
+    padding: .6rem 0; border-bottom: 1px solid rgba(42,42,74,.4);
+  }
+  .agent-bar:last-child { border-bottom: none; }
+  .agent-avatar {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: .7rem; color: #fff;
+  }
+  .agent-avatar.cc { background: linear-gradient(135deg, #7c5cfc, #5b3fcc); }
+  .agent-avatar.ox { background: linear-gradient(135deg, #10b981, #059669); }
+  .agent-avatar.lv { background: linear-gradient(135deg, #f472b6, #db2777); }
+  .agent-avatar.oc { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+  .agent-info { flex:1; }
+  .agent-info .agent-name { font-size: .82rem; font-weight: 600; }
+  .agent-info .agent-status { font-size: .7rem; color: var(--text2); }
+  .agent-info .agent-status .live { color: var(--green); }
+  .agent-info .agent-status .idle { color: var(--text2); }
+  .agent-progress {
+    width: 80px; height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden;
+  }
+  .agent-progress .fill { height: 100%; border-radius: 3px; }
+  .agent-progress .fill.cc-fill { width:100%; background: var(--accent); }
+  .agent-progress .fill.ox-fill { width: 45%; background: var(--green); }
+  .agent-progress .fill.lv-fill { width: 0%; background: var(--pink); }
+
+  /* update report preview */
+  .report-preview {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.2rem; margin-top: 1rem;
+    font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+    line-height: 1.8; color: var(--text2);
+  }
+  .report-preview .rp-title { color: var(--accent2); font-weight: 600; font-size: .85rem; margin-bottom: .5rem; }
+  .report-preview .rp-meta { color: var(--text2); opacity: .6; }
+  .report-preview .rp-section { color: var(--yellow); margin-top: .5rem; font-weight: 600; }
+  .report-preview .rp-bullet::before { content: '  • '; color: var(--accent); }
+  .report-preview .rp-status { display: inline-block; padding: .1rem .4rem; border-radius: 4px; font-size: .65rem; font-weight: 600; }
+  .report-preview .rp-status.done { background: rgba(52,211,153,.15); color: var(--green); }
+  .report-preview .rp-status.prog { background: rgba(96,165,250,.15); color: var(--blue); }
+
+  /* ── FEATURES GRID ── */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem;
+  }
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem;
+    transition: transform .2s, border-color .2s;
+  }
+  .feature-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .feature-card .f-icon { font-size: 1.8rem; margin-bottom: .8rem; }
+  .feature-card h4 { font-size: .95rem; margin-bottom: .4rem; }
+  .feature-card p { font-size: .82rem; color: var(--text2); line-height: 1.6; }
+
+  /* ── TECH STACK ── */
+  .stack-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+  .stack-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.3rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+  .stack-card .s-icon {
+    width: 42px; height: 42px; min-width: 42px;
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+  .stack-card .s-icon.backend { background: rgba(124,92,252,.15); }
+  .stack-card .s-icon.frontend { background: rgba(34,211,238,.15); }
+  .stack-card .s-icon.storage { background: rgba(251,191,36,.15); }
+  .stack-card .s-icon.infra { background: rgba(52,211,153,.15); }
+  .stack-card h4 { font-size: .88rem; }
+  .stack-card p { font-size: .78rem; color: var(--text2); margin-top: .2rem; line-height: 1.5; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: .7rem 1.2rem; font-size: .85rem; font-weight: 600;
+    color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── PHASE SECTION ── */
+  .phase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .phase-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .phase-card::before {
+    content: ''; position: absolute; top:0; left:0; right:0; height: 3px;
+  }
+  .phase-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+  .phase-card:nth-child(2)::before { background: linear-gradient(90deg, var(--cyan), var(--green)); }
+  .phase-card:nth-child(3)::before { background: linear-gradient(90deg, var(--green), var(--orange)); }
+  .phase-card:nth-child(4)::before { background: linear-gradient(90deg, var(--orange), var(--pink)); }
+  .phase-card .phase-num { font-size: .65rem; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: .08em; }
+  .phase-card h4 { margin: .3rem 0 .5rem; font-size: 1rem; }
+  .phase-card p { font-size: .82rem; color: var(--text2); line-height: 1.6; }
+  .phase-card .phase-time {
+    display: inline-block; margin-top: .8rem; padding: .2rem .6rem;
+    background: rgba(124,92,252,.1); border-radius: 6px;
+    font-size: .7rem; color: var(--accent2); font-weight: 600;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--text2); font-size: .82rem;
+  }
+  footer a { color: var(--accent2); text-decoration: none; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 2.5rem; }
+    .analogy-grid { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    .features-grid { grid-template-columns: 1fr; }
+    .mockup-sidebar { display: none; }
+    .phase-grid { grid-template-columns: 1fr; }
+    nav ul { display: none; }
+  }
+
+  /* ── INTERACTIVE SWITCH DEMO ── */
+  .switch-demo {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem; margin-top: 1.5rem;
+  }
+  .switch-agents {
+    display: flex; gap: .8rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .switch-btn {
+    padding: .6rem 1.2rem; border-radius: 10px;
+    font-size: .82rem; font-weight: 600;
+    border: 2px solid var(--border); background: transparent;
+    color: var(--text2); cursor: pointer; transition: all .25s;
+    display: flex; align-items: center; gap: .4rem;
+  }
+  .switch-btn:hover { border-color: var(--accent); color: var(--text); }
+  .switch-btn.active-agent { border-color: var(--green); color: var(--green); background: rgba(52,211,153,.08); }
+  .switch-output {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.2rem;
+    font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+    color: var(--text2); line-height: 1.9;
+    min-height: 150px;
+    transition: all .3s;
+  }
+  .switch-output .prompt { color: var(--green); }
+  .switch-output .cmd { color: var(--text); }
+  .switch-output .info { color: var(--cyan); }
+  .switch-output .warn { color: var(--yellow); }
+  .switch-output .ok { color: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span>🎻</span> Orchestra AI</div>
+  <ul>
+    <li><a href="#problem" class="active">Problem</a></li>
+    <li><a href="#levels">Levels</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#workflow">Workflow</a></li>
+    <li><a href="#mockup">Mockup</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#phases">Phases</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Orchestra AI</h1>
+  <p class="tagline">
+    One project. Many AI agents. <strong>One shared stage.</strong><br>
+    Like a cricket team — when one batsman is out, the next walks in, picks up the score, and keeps batting.
+  </p>
+  <div class="scroll-hint">↓ Scroll to explore the plan ↓</div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <h2>The Problem vs. The Vision</h2>
+  <p class="subtitle">Why the current workflow breaks — and what Orchestra fixes.</p>
+
+  <div class="analogy-grid">
+    <div class="analogy-card bad">
+      <div class="badge">Current Reality</div>
+      <h3>Individual Matches</h3>
+      <p>Each AI tool plays its own separate game. Separate folders, separate context, separate explanations every time. You're the exhausted manager running between stadiums.</p>
+      <div class="visual">
+<span class="red">You:</span> "Hey Claude, build me a dashboard"
+<span class="highlight">Claude:</span> works in <span class="red">/claude-folder/</span> → runs out of credits
+<span class="red">You:</span> "Hey Codex, here's what I need..." <span class="comment">← re-explain everything</span>
+<span class="highlight">Codex:</span>  works in <span class="red">/codex-folder/</span> → different version
+<span class="red">You:</span> "Hey Lovable, so here's the deal..." <span class="comment">← re-explain AGAIN</span>
+<span class="highlight">Lovable:</span> works in <span class="red">/lovable-folder/</span> → yet another version
+<span class="red">Result:</span> 3 folders, 3 versions, 0 coordination 💀
+      </div>
+    </div>
+
+    <div class="analogy-card good">
+      <div class="badge">Orchestra Vision</div>
+      <h3>One Team, One Match</h3>
+      <p>All AI agents share one project folder, read each other's update reports, and pick up exactly where the last one left off. You just decide who bats next.</p>
+      <div class="visual">
+<span class="green">You:</span> "Claude, you're up — build the dashboard"
+<span class="highlight">Claude:</span> works in <span class="green">/project/</span> → writes update report → done
+<span class="green">You:</span> clicks [Switch to Codex] <span class="comment">← zero re-explaining</span>
+<span class="highlight">Codex:</span>  reads report → works in <span class="green">/project/</span> → writes update → done
+<span class="green">You:</span> clicks [Switch to Lovable] <span class="comment">← still zero re-explaining</span>
+<span class="highlight">Lovable:</span> reads report → works in <span class="green">/project/</span> → writes update
+<span class="green">Result:</span> 1 folder, 1 version, full coordination ✓
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section id="levels">
+  <h2>The Five Levels of Orchestra</h2>
+  <p class="subtitle">From simple folder sharing to a full AI team operating system — each level builds on the last.</p>
+
+  <div class="levels-container">
+    <div class="level-track"></div>
+
+    <div class="level-item">
+      <div class="level-dot">L1</div>
+      <div class="level-content">
+        <div class="level-tag">Foundation</div>
+        <h3>Shared Workspace + Update Reports</h3>
+        <p>The absolute core. All agents work on the same folder. Each agent writes a structured update report when done. The next agent reads it before starting.</p>
+        <ul>
+          <li>Single project directory shared across all tools</li>
+          <li>Standardized update report format: <code>{AgentName}_ProjectUpdate.md</code></li>
+          <li>Each report has: what changed, what's pending, known issues, file manifest</li>
+          <li>CLI command to switch agents: <code>orchestra switch codex</code></li>
+          <li>On switch: auto-generates a context briefing from all recent reports</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="level-item">
+      <div class="level-dot">L2</div>
+      <div class="level-content">
+        <div class="level-tag">Intelligence</div>
+        <h3>Smart Context Handoff</h3>
+        <p>Instead of raw reports, Orchestra generates a tailored briefing for the incoming agent — only the diff since their last turn, formatted for that tool's strengths.</p>
+        <ul>
+          <li>Git-based change tracking between agent turns</li>
+          <li>Auto-diff: "Since your last turn, here's what changed"</li>
+          <li>Agent profiles: knows each tool's strengths (Lovable = UI, Codex = logic, Claude = architecture)</li>
+          <li>Conflict detection: warns if agents overwrote each other's work</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="level-item">
+      <div class="level-dot">L3</div>
+      <div class="level-content">
+        <div class="level-tag">Dashboard</div>
+        <h3>Visual Command Center</h3>
+        <p>A local web dashboard to see everything at a glance — who did what, project status, switch agents with a click, review update reports visually.</p>
+        <ul>
+          <li>Project timeline: visual history of which agent worked when</li>
+          <li>File change heatmap: which files are being modified most</li>
+          <li>Agent contribution stats: lines changed, features added per agent</li>
+          <li>One-click agent switching with pre-filled context</li>
+          <li>Live update report viewer with diff highlighting</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="level-item">
+      <div class="level-dot">L4</div>
+      <div class="level-content">
+        <div class="level-tag">Orchestration</div>
+        <h3>Task Assignment & Routing</h3>
+        <p>Define tasks and let Orchestra suggest which agent should handle each one, based on their profiles and past performance. You still decide — it just recommends.</p>
+        <ul>
+          <li>Task board with drag-and-drop assignment to agents</li>
+          <li>Agent capability matching: "This UI task → Lovable recommended"</li>
+          <li>Turn queue: pre-plan the batting order for a sprint</li>
+          <li>Quality checks between turns: basic linting, build verification</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="level-item">
+      <div class="level-dot">L5</div>
+      <div class="level-content">
+        <div class="level-tag">Ecosystem</div>
+        <h3>Plugin Architecture & Multi-Project</h3>
+        <p>Open plugin system for adding new AI tools. Manage multiple projects. Share agent configurations and playbooks across teams.</p>
+        <ul>
+          <li>Plugin SDK: add any new AI tool as an Orchestra agent</li>
+          <li>Multi-project dashboard: see all your orchestrated projects</li>
+          <li>Playbooks: reusable sequences ("Design Sprint: Lovable → Claude → Codex")</li>
+          <li>Team sharing: export/import orchestra configs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <h2>System Architecture</h2>
+  <p class="subtitle">How the pieces fit together — no paid services, just smart local tooling.</p>
+
+  <div class="arch-diagram">
+    <div class="arch-layers">
+      <div class="arch-layer">
+        <div class="arch-box you">👤 You (The Boss)</div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer">
+        <div class="arch-box dash">🎯 Dashboard UI<br><small>Local web app — React/Vite</small></div>
+      </div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-layer">
+        <div class="arch-box engine">⚙️ Orchestra Engine<br><small>Node.js CLI + API server</small></div>
+      </div>
+      <div class="arch-arrow">▼ ▼ ▼ ▼</div>
+      <div class="arch-layer">
+        <div class="arch-box agent">🟣 Claude Code<br><small>Adapter</small></div>
+        <div class="arch-box agent">🟢 OpenAI Codex<br><small>Adapter</small></div>
+        <div class="arch-box agent">🩷 Lovable<br><small>Adapter</small></div>
+        <div class="arch-box agent">🔵 Custom Agent<br><small>Plugin</small></div>
+      </div>
+      <div class="arch-arrow">▼ ▼ ▼ ▼</div>
+      <div class="arch-layer">
+        <div class="arch-box fs">📁 Shared Project Directory</div>
+        <div class="arch-box fs">📝 Update Reports</div>
+        <div class="arch-box fs">🔀 Git History</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 2.5rem;">
+    <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Project Folder Structure</h3>
+    <div class="file-tree">
+<span class="folder">my-saas-app/</span>                        <span class="comment">← your actual project</span>
+├── <span class="folder">src/</span>
+│   ├── <span class="file">App.tsx</span>
+│   ├── <span class="folder">components/</span>
+│   └── <span class="folder">api/</span>
+├── <span class="file">package.json</span>
+├── <span class="folder">.git/</span>                             <span class="comment">← git tracks everything</span>
+│
+├── <span class="folder special">.orchestra/</span>                        <span class="comment">← Orchestra's brain</span>
+│   ├── <span class="special">config.json</span>                    <span class="comment">← project settings, agent list</span>
+│   ├── <span class="special">state.json</span>                     <span class="comment">← current active agent, turn #</span>
+│   ├── <span class="folder special">agents/</span>
+│   │   ├── <span class="special">claude-code.json</span>           <span class="comment">← agent profile & capabilities</span>
+│   │   ├── <span class="special">openai-codex.json</span>
+│   │   └── <span class="special">lovable.json</span>
+│   ├── <span class="folder special">reports/</span>
+│   │   ├── <span class="special">ClaudeCode_my-saas-app.md</span>  <span class="comment">← Claude's update report</span>
+│   │   ├── <span class="special">OpenAICodex_my-saas-app.md</span>
+│   │   └── <span class="special">Lovable_my-saas-app.md</span>
+│   ├── <span class="folder special">turns/</span>
+│   │   ├── <span class="special">turn-001-claude.json</span>      <span class="comment">← turn history with metadata</span>
+│   │   ├── <span class="special">turn-002-codex.json</span>
+│   │   └── <span class="special">turn-003-lovable.json</span>
+│   └── <span class="special">briefing.md</span>                   <span class="comment">← auto-generated context for next agent</span>
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section id="workflow">
+  <h2>Agent Switch Workflow</h2>
+  <p class="subtitle">What happens when you switch from one AI agent to another — the cricket handoff.</p>
+
+  <div class="flow-container">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <h4>Agent A Works</h4>
+      <p>Claude Code (or any active agent) works on the project normally in the shared folder</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <h4>Write Report</h4>
+      <p>Agent A writes its update report — changes made, files touched, decisions, blockers</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <h4>Git Commit</h4>
+      <p>Orchestra auto-commits the turn with a tagged message: <code>[orchestra:claude:turn-3]</code></p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <h4>You Switch</h4>
+      <p>You click "Switch to Codex" or run <code>orchestra switch codex</code></p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">5</div>
+      <h4>Briefing Generated</h4>
+      <p>Orchestra generates a context briefing from reports + git diff since Agent B's last turn</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">6</div>
+      <h4>Agent B Starts</h4>
+      <p>Codex opens with the briefing pre-loaded. It reads the report, understands context, and starts working</p>
+    </div>
+  </div>
+
+  <!-- Interactive Switch Demo -->
+  <div class="switch-demo">
+    <h3 style="font-size: 1rem; margin-bottom: .3rem;">Interactive Demo: Agent Switching</h3>
+    <p style="font-size: .82rem; color: var(--text2); margin-bottom: 1rem;">Click an agent to see what happens when you switch to them.</p>
+
+    <div class="switch-agents">
+      <button class="switch-btn active-agent" onclick="switchAgent('claude')">
+        <span style="color: var(--accent2);">●</span> Claude Code
+      </button>
+      <button class="switch-btn" onclick="switchAgent('codex')">
+        <span style="color: var(--green);">●</span> OpenAI Codex
+      </button>
+      <button class="switch-btn" onclick="switchAgent('lovable')">
+        <span style="color: var(--pink);">●</span> Lovable
+      </button>
+      <button class="switch-btn" onclick="switchAgent('orchids')">
+        <span style="color: var(--cyan);">●</span> Orchids
+      </button>
+    </div>
+
+    <div class="switch-output" id="switchOutput">
+<span class="prompt">orchestra $</span> <span class="cmd">status</span>
+<span class="info">🎻 Orchestra AI — my-saas-app</span>
+<span class="ok">✓ Active Agent: Claude Code (Turn #3)</span>
+<span class="info">  Working since: 14 minutes ago</span>
+<span class="info">  Files modified: 7 | Lines changed: +342 / -28</span>
+<span class="warn">  Credits remaining: ~40%</span>
+<span class="info">  Report status: up-to-date</span>
+
+<span class="prompt">orchestra $</span> <span class="cmd">_</span><span class="cursor" style="animation: blink 1s infinite;">▌</span>
+    </div>
+  </div>
+</section>
+
+<!-- MOCKUP -->
+<section id="mockup">
+  <h2>Dashboard Mockup</h2>
+  <p class="subtitle">This is what your Orchestra command center looks like — fully interactive mockup with example data.</p>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('project')">Project View</div>
+    <div class="tab" onclick="switchTab('reports')">Update Reports</div>
+    <div class="tab" onclick="switchTab('agents')">Agent Manager</div>
+  </div>
+
+  <!-- PROJECT VIEW -->
+  <div class="tab-content active" id="tab-project">
+    <div class="mockup-window">
+      <div class="mockup-titlebar">
+        <div class="mockup-dot r"></div>
+        <div class="mockup-dot y"></div>
+        <div class="mockup-dot g"></div>
+        <span>Orchestra AI — my-saas-app</span>
+      </div>
+      <div class="mockup-body">
+        <div class="mockup-sidebar">
+          <div class="section-label">Projects</div>
+          <div class="item active">
+            <div class="dot-status on"></div> my-saas-app
+          </div>
+          <div class="item">
+            <div class="dot-status off"></div> portfolio-site
+          </div>
+          <div class="item">
+            <div class="dot-status off"></div> mobile-app-v2
+          </div>
+          <div class="section-label" style="margin-top: 1rem;">Agents</div>
+          <div class="item">
+            <div class="dot-status on"></div> Claude Code
+          </div>
+          <div class="item">
+            <div class="dot-status warn"></div> OpenAI Codex
+          </div>
+          <div class="item">
+            <div class="dot-status off"></div> Lovable
+          </div>
+          <div class="item">
+            <div class="dot-status off"></div> Orchids
+          </div>
+          <div class="section-label" style="margin-top: 1rem;">Quick Actions</div>
+          <div class="item">⚡ Switch Agent</div>
+          <div class="item">📝 New Report</div>
+          <div class="item">🔀 View Git Log</div>
+          <div class="item">⚙️ Settings</div>
+        </div>
+        <div class="mockup-main">
+          <div class="top-bar">
+            <h3>my-saas-app</h3>
+            <div class="btn-group">
+              <button class="btn">View Files</button>
+              <button class="btn">Git History</button>
+              <button class="btn primary">Switch Agent</button>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="label">Current Turn</div>
+              <div class="value">#7</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Active Agent</div>
+              <div class="value" style="font-size:1.1rem;">Claude Code</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Files Changed</div>
+              <div class="value">23</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Total Turns</div>
+              <div class="value">7</div>
+            </div>
+          </div>
+
+          <div class="agent-panel">
+            <h4>Agent Status Board</h4>
+            <div class="agent-bar">
+              <div class="agent-avatar cc">CC</div>
+              <div class="agent-info">
+                <div class="agent-name">Claude Code</div>
+                <div class="agent-status"><span class="live">● Active</span> — Turn #7 — Working on auth middleware</div>
+              </div>
+              <div class="agent-progress"><div class="fill cc-fill"></div></div>
+            </div>
+            <div class="agent-bar">
+              <div class="agent-avatar ox">OX</div>
+              <div class="agent-info">
+                <div class="agent-name">OpenAI Codex</div>
+                <div class="agent-status"><span class="idle">● Idle</span> — Last active: Turn #5 — API endpoints</div>
+              </div>
+              <div class="agent-progress"><div class="fill ox-fill"></div></div>
+            </div>
+            <div class="agent-bar">
+              <div class="agent-avatar lv">LV</div>
+              <div class="agent-info">
+                <div class="agent-name">Lovable</div>
+                <div class="agent-status"><span class="idle">● Idle</span> — Last active: Turn #4 — UI components</div>
+              </div>
+              <div class="agent-progress"><div class="fill lv-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-header">Recent Activity Timeline</div>
+            <div class="timeline-item">
+              <div class="tl-icon claude">🟣</div>
+              <div class="tl-body">
+                <span class="name claude-n">Claude Code</span> <span class="desc">— Turn #7: Adding JWT auth middleware and protected routes</span>
+              </div>
+              <div class="tl-time">now</div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-icon you-icon">👤</div>
+              <div class="tl-body">
+                <span class="name you-n">You</span> <span class="desc">— Switched from Codex → Claude Code. Task: "Add authentication"</span>
+              </div>
+              <div class="tl-time">32m ago</div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-icon codex">🟢</div>
+              <div class="tl-body">
+                <span class="name codex-n">OpenAI Codex</span> <span class="desc">— Turn #6: Completed REST API for /users and /projects endpoints</span>
+              </div>
+              <div class="tl-time">1h ago</div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-icon codex">🟢</div>
+              <div class="tl-body">
+                <span class="name codex-n">OpenAI Codex</span> <span class="desc">— Turn #5: Set up Express server, database schemas, seed data</span>
+              </div>
+              <div class="tl-time">2h ago</div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-icon lovable">🩷</div>
+              <div class="tl-body">
+                <span class="name lovable-n">Lovable</span> <span class="desc">— Turn #4: Built dashboard UI, sidebar, stat cards, responsive layout</span>
+              </div>
+              <div class="tl-time">3h ago</div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-icon claude">🟣</div>
+              <div class="tl-body">
+                <span class="name claude-n">Claude Code</span> <span class="desc">— Turn #3: Architected project structure, set up build tooling</span>
+              </div>
+              <div class="tl-time">4h ago</div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-icon lovable">🩷</div>
+              <div class="tl-body">
+                <span class="name lovable-n">Lovable</span> <span class="desc">— Turn #2: Created initial design system, color palette, typography</span>
+              </div>
+              <div class="tl-time">5h ago</div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-icon claude">🟣</div>
+              <div class="tl-body">
+                <span class="name claude-n">Claude Code</span> <span class="desc">— Turn #1: Initialized project, package.json, basic folder structure</span>
+              </div>
+              <div class="tl-time">6h ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS VIEW -->
+  <div class="tab-content" id="tab-reports">
+    <div class="mockup-window">
+      <div class="mockup-titlebar">
+        <div class="mockup-dot r"></div>
+        <div class="mockup-dot y"></div>
+        <div class="mockup-dot g"></div>
+        <span>Orchestra AI — Update Reports</span>
+      </div>
+      <div class="mockup-body" style="flex-direction: column; padding: 1.5rem;">
+        <div class="top-bar">
+          <h3>Update Reports — my-saas-app</h3>
+          <div class="btn-group">
+            <button class="btn">All Reports</button>
+            <button class="btn primary">Latest</button>
+          </div>
+        </div>
+
+        <div class="report-preview">
+          <div class="rp-title">ClaudeCode_my-saas-app.md — Turn #7</div>
+          <div class="rp-meta">Agent: Claude Code | Turn: 7 | Timestamp: 2026-03-22 14:32 IST</div>
+          <div class="rp-meta">Previous Agent: OpenAI Codex (Turn #6) | Session Duration: ~28 min</div>
+
+          <div class="rp-section">## What I Did This Turn</div>
+          <div class="rp-bullet">Added JWT authentication middleware in <code>src/middleware/auth.ts</code> <span class="rp-status done">DONE</span></div>
+          <div class="rp-bullet">Created login/register endpoints in <code>src/routes/auth.ts</code> <span class="rp-status done">DONE</span></div>
+          <div class="rp-bullet">Protected /users and /projects routes with auth guards <span class="rp-status done">DONE</span></div>
+          <div class="rp-bullet">Added password hashing with bcrypt <span class="rp-status done">DONE</span></div>
+          <div class="rp-bullet">Rate limiting on auth endpoints <span class="rp-status prog">IN PROGRESS</span></div>
+
+          <div class="rp-section">## Files Modified</div>
+          <div class="rp-bullet"><code>src/middleware/auth.ts</code> — NEW — JWT verification middleware</div>
+          <div class="rp-bullet"><code>src/routes/auth.ts</code> — NEW — Login, register, refresh token</div>
+          <div class="rp-bullet"><code>src/routes/users.ts</code> — MODIFIED — Added auth guard</div>
+          <div class="rp-bullet"><code>src/routes/projects.ts</code> — MODIFIED — Added auth guard</div>
+          <div class="rp-bullet"><code>package.json</code> — MODIFIED — Added jsonwebtoken, bcrypt deps</div>
+
+          <div class="rp-section">## Decisions Made</div>
+          <div class="rp-bullet">Chose JWT over session-based auth for stateless API compatibility</div>
+          <div class="rp-bullet">Token expiry: 15 min access, 7 day refresh — standard practice</div>
+          <div class="rp-bullet">Using bcrypt cost factor 12 for password hashing</div>
+
+          <div class="rp-section">## Known Issues / Blockers</div>
+          <div class="rp-bullet">Rate limiter needs Redis for production — currently using in-memory store</div>
+          <div class="rp-bullet">No email verification flow yet — flagging for next agent</div>
+
+          <div class="rp-section">## Recommendations for Next Agent</div>
+          <div class="rp-bullet">If doing UI work: add login/register forms that POST to /api/auth/*</div>
+          <div class="rp-bullet">If doing backend: implement rate limiter with Redis adapter</div>
+          <div class="rp-bullet">Store JWT_SECRET in .env (currently hardcoded for dev)</div>
+        </div>
+
+        <div class="report-preview" style="margin-top: 1rem; opacity: .7;">
+          <div class="rp-title">OpenAICodex_my-saas-app.md — Turn #6</div>
+          <div class="rp-meta">Agent: OpenAI Codex | Turn: 6 | Timestamp: 2026-03-22 13:45 IST</div>
+
+          <div class="rp-section">## What I Did This Turn</div>
+          <div class="rp-bullet">Built complete REST API for /users and /projects <span class="rp-status done">DONE</span></div>
+          <div class="rp-bullet">Added Prisma ORM with PostgreSQL schema <span class="rp-status done">DONE</span></div>
+          <div class="rp-bullet">Created seed script with sample data <span class="rp-status done">DONE</span></div>
+          <div class="rp-bullet">Added input validation with Zod schemas <span class="rp-status done">DONE</span></div>
+          <div class="rp-section">## Recommendations for Next Agent</div>
+          <div class="rp-bullet">API is unprotected — needs authentication layer ASAP</div>
+          <div class="rp-bullet">Consider adding rate limiting before going to production</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGENTS VIEW -->
+  <div class="tab-content" id="tab-agents">
+    <div class="mockup-window">
+      <div class="mockup-titlebar">
+        <div class="mockup-dot r"></div>
+        <div class="mockup-dot y"></div>
+        <div class="mockup-dot g"></div>
+        <span>Orchestra AI — Agent Manager</span>
+      </div>
+      <div class="mockup-body" style="flex-direction: column; padding: 1.5rem;">
+        <div class="top-bar">
+          <h3>Agent Configurations</h3>
+          <div class="btn-group">
+            <button class="btn primary">+ Add Agent</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div style="background: var(--surface); border: 1px solid var(--accent); border-radius: 14px; padding: 1.3rem;">
+            <div style="display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem;">
+              <div class="agent-avatar cc" style="width:42px;height:42px;font-size:.85rem;">CC</div>
+              <div>
+                <div style="font-weight: 700;">Claude Code</div>
+                <div style="font-size: .75rem; color: var(--green);">● Currently Active</div>
+              </div>
+            </div>
+            <div style="font-size: .78rem; color: var(--text2); line-height: 1.7;">
+              <strong style="color:var(--text);">Strengths:</strong> Architecture, refactoring, complex logic, debugging, code review<br>
+              <strong style="color:var(--text);">Launch:</strong> <code>claude</code> in terminal<br>
+              <strong style="color:var(--text);">Turns Played:</strong> 4 (of 7 total)<br>
+              <strong style="color:var(--text);">Lines Contributed:</strong> 1,247
+            </div>
+          </div>
+
+          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.3rem;">
+            <div style="display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem;">
+              <div class="agent-avatar ox" style="width:42px;height:42px;font-size:.85rem;">OX</div>
+              <div>
+                <div style="font-weight: 700;">OpenAI Codex</div>
+                <div style="font-size: .75rem; color: var(--text2);">● Idle — Last: Turn #6</div>
+              </div>
+            </div>
+            <div style="font-size: .78rem; color: var(--text2); line-height: 1.7;">
+              <strong style="color:var(--text);">Strengths:</strong> API development, database work, CRUD operations, testing<br>
+              <strong style="color:var(--text);">Launch:</strong> <code>codex</code> in terminal<br>
+              <strong style="color:var(--text);">Turns Played:</strong> 2<br>
+              <strong style="color:var(--text);">Lines Contributed:</strong> 856
+            </div>
+          </div>
+
+          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.3rem;">
+            <div style="display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem;">
+              <div class="agent-avatar lv" style="width:42px;height:42px;font-size:.85rem;">LV</div>
+              <div>
+                <div style="font-weight: 700;">Lovable</div>
+                <div style="font-size: .75rem; color: var(--text2);">● Idle — Last: Turn #4</div>
+              </div>
+            </div>
+            <div style="font-size: .78rem; color: var(--text2); line-height: 1.7;">
+              <strong style="color:var(--text);">Strengths:</strong> UI/UX design, component building, responsive layouts, styling<br>
+              <strong style="color:var(--text);">Launch:</strong> Opens in browser<br>
+              <strong style="color:var(--text);">Turns Played:</strong> 2<br>
+              <strong style="color:var(--text);">Lines Contributed:</strong> 634
+            </div>
+          </div>
+
+          <div style="background: var(--surface); border: 2px dashed var(--border); border-radius: 14px; padding: 1.3rem; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .5rem; cursor: pointer; transition: border-color .2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="font-size: 2rem; opacity: .4;">+</div>
+            <div style="font-size: .85rem; color: var(--text2);">Add New Agent</div>
+            <div style="font-size: .7rem; color: var(--text2); opacity: .6;">Orchids, OpenClaw, Cursor, etc.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <h2>Key Features</h2>
+  <p class="subtitle">Everything Orchestra does to make your AI team work as one.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="f-icon">📁</div>
+      <h4>Single Source of Truth</h4>
+      <p>One project folder. All agents read and write to the same directory. No more copy-pasting between tool-specific sandboxes.</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon">📝</div>
+      <h4>Structured Update Reports</h4>
+      <p>Every agent writes a standardized report: what they did, what files changed, decisions made, known issues, and recommendations for the next agent.</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon">🔄</div>
+      <h4>Context Handoff</h4>
+      <p>When switching agents, Orchestra auto-generates a briefing with only the changes since that agent's last turn. No more re-explaining from scratch.</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon">🏏</div>
+      <h4>Cricket-Style Turns</h4>
+      <p>Agents take turns sequentially. When one finishes (or runs out of credits), you bring in the next. The scoreboard keeps running.</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon">🔀</div>
+      <h4>Git-Integrated</h4>
+      <p>Every turn is a git commit. You can diff between any two turns, rollback bad changes, or see exactly what each agent contributed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon">⚡</div>
+      <h4>CLI-First, GUI-Second</h4>
+      <p>Fast CLI for power users: <code>orchestra switch</code>, <code>orchestra status</code>, <code>orchestra report</code>. Dashboard for visual overview.</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon">🧩</div>
+      <h4>Plugin Agents</h4>
+      <p>Simple JSON config to add any new AI tool. Define its name, launch command, strengths, and how it reads the briefing.</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon">📊</div>
+      <h4>Contribution Analytics</h4>
+      <p>See which agent wrote what. Lines of code, files created, features completed — track each agent's value over time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="f-icon">🛡️</div>
+      <h4>Conflict Detection</h4>
+      <p>Warns you if an agent overwrites another agent's recent work. Prevents silent regressions across turns.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="stack">
+  <h2>Technology Stack</h2>
+  <p class="subtitle">All free, open-source, locally hosted. No paid services required.</p>
+
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="s-icon backend">⚙️</div>
+      <div>
+        <h4>Node.js + TypeScript</h4>
+        <p>Core engine: CLI tool, API server, report parser, briefing generator. Lightweight, fast, universal.</p>
+      </div>
+    </div>
+    <div class="stack-card">
+      <div class="s-icon frontend">🎨</div>
+      <div>
+        <h4>React + Vite</h4>
+        <p>Dashboard UI. Hot reload for development. Tailwind CSS for styling. Runs on localhost.</p>
+      </div>
+    </div>
+    <div class="stack-card">
+      <div class="s-icon storage">💾</div>
+      <div>
+        <h4>Git + JSON Files</h4>
+        <p>No database needed. Git for version control and turn history. JSON files for config and state. Markdown for reports.</p>
+      </div>
+    </div>
+    <div class="stack-card">
+      <div class="s-icon infra">🖥️</div>
+      <div>
+        <h4>Local-Only</h4>
+        <p>Everything runs on your machine. No cloud, no accounts, no subscriptions. Just <code>npm install</code> and go.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHASES -->
+<section id="phases">
+  <h2>Build Phases</h2>
+  <p class="subtitle">How we build Orchestra, step by step. Each phase is usable on its own.</p>
+
+  <div class="phase-grid">
+    <div class="phase-card">
+      <div class="phase-num">Phase 1 — Foundation</div>
+      <h4>CLI + Shared Folder + Reports</h4>
+      <p>Build the core CLI: <code>orchestra init</code>, <code>orchestra switch</code>, <code>orchestra report</code>. Set up the <code>.orchestra/</code> folder structure. Define the report template. Manual agent switching with auto-generated briefings.</p>
+      <div class="phase-time">Ship first — immediately usable</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">Phase 2 — Intelligence</div>
+      <h4>Smart Diffs + Agent Profiles</h4>
+      <p>Add git integration for per-turn commits. Auto-generate diffs between turns. Agent profiles with strengths metadata. Conflict detection warnings.</p>
+      <div class="phase-time">Adds real value on top of Phase 1</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">Phase 3 — Dashboard</div>
+      <h4>Visual Command Center</h4>
+      <p>Build the React dashboard. Project timeline, agent status board, report viewer, contribution stats. One-click switching. All the mockups above, but real.</p>
+      <div class="phase-time">Makes it beautiful & accessible</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-num">Phase 4 — Polish</div>
+      <h4>Plugins + Multi-Project + Playbooks</h4>
+      <p>Plugin SDK for adding agents. Multi-project support. Reusable playbooks (sequences). Export/import configs. The full orchestra experience.</p>
+      <div class="phase-time">Makes it an ecosystem</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Orchestra AI — Your AI agents, finally playing as one team.</p>
+  <p style="margin-top: .5rem; opacity: .6;">This is a plan visualization. All dashboard elements above are interactive mockups.</p>
+</footer>
+
+<script>
+  // ── Agent Switch Demo ──
+  const agentData = {
+    claude: {
+      color: 'var(--accent2)',
+      html: `<span class="prompt">orchestra $</span> <span class="cmd">status</span>
+<span class="info">🎻 Orchestra AI — my-saas-app</span>
+<span class="ok">✓ Active Agent: Claude Code (Turn #3)</span>
+<span class="info">  Working since: 14 minutes ago</span>
+<span class="info">  Files modified: 7 | Lines changed: +342 / -28</span>
+<span class="warn">  Credits remaining: ~40%</span>
+<span class="info">  Report status: up-to-date</span>
+
+<span class="prompt">orchestra $</span> <span class="cmd">_</span><span class="cursor" style="animation: blink 1s infinite;">▌</span>`
+    },
+    codex: {
+      color: 'var(--green)',
+      html: `<span class="prompt">orchestra $</span> <span class="cmd">switch codex</span>
+
+<span class="warn">⏸  Pausing Claude Code...</span>
+<span class="ok">✓  Claude Code report saved: ClaudeCode_my-saas-app.md</span>
+<span class="ok">✓  Turn #7 committed: [orchestra:claude:turn-7]</span>
+
+<span class="info">📋 Generating briefing for OpenAI Codex...</span>
+<span class="info">   Scanning 2 reports since Codex's last turn (#5)...</span>
+<span class="info">   Diff: +1,103 lines / -42 lines across 11 files</span>
+
+<span class="ok">✓  Briefing written to .orchestra/briefing.md</span>
+<span class="ok">✓  Codex context includes:</span>
+<span class="info">     • Lovable built dashboard UI (Turn #4)</span>
+<span class="info">     • Claude added auth middleware + JWT (Turn #7)</span>
+<span class="info">     • 3 new dependencies added to package.json</span>
+<span class="info">     • Recommended: implement Redis rate limiter</span>
+
+<span class="ok">🟢 OpenAI Codex is now active — Turn #8</span>
+<span class="info">   Run: codex --context .orchestra/briefing.md</span>
+
+<span class="prompt">orchestra $</span> <span class="cmd">_</span><span class="cursor" style="animation: blink 1s infinite;">▌</span>`
+    },
+    lovable: {
+      color: 'var(--pink)',
+      html: `<span class="prompt">orchestra $</span> <span class="cmd">switch lovable</span>
+
+<span class="warn">⏸  Pausing Claude Code...</span>
+<span class="ok">✓  Claude Code report saved: ClaudeCode_my-saas-app.md</span>
+<span class="ok">✓  Turn #7 committed: [orchestra:claude:turn-7]</span>
+
+<span class="info">📋 Generating briefing for Lovable...</span>
+<span class="info">   Scanning 3 reports since Lovable's last turn (#4)...</span>
+<span class="info">   Diff: +2,103 lines / -156 lines across 18 files</span>
+
+<span class="ok">✓  Briefing written to .orchestra/briefing.md</span>
+<span class="ok">✓  Lovable context includes:</span>
+<span class="info">     • Codex built REST API: /users, /projects (Turn #5-6)</span>
+<span class="info">     • Claude added JWT auth + login/register (Turn #7)</span>
+<span class="info">     • New API endpoints need frontend forms</span>
+<span class="info">     • Recommended: build login/register UI, connect to API</span>
+
+<span class="ok">🩷 Lovable is now active — Turn #8</span>
+<span class="info">   Opening Lovable with project: my-saas-app</span>
+<span class="info">   Briefing copied to clipboard for pasting into Lovable</span>
+
+<span class="prompt">orchestra $</span> <span class="cmd">_</span><span class="cursor" style="animation: blink 1s infinite;">▌</span>`
+    },
+    orchids: {
+      color: 'var(--cyan)',
+      html: `<span class="prompt">orchestra $</span> <span class="cmd">switch orchids</span>
+
+<span class="warn">⏸  Pausing Claude Code...</span>
+<span class="ok">✓  Claude Code report saved: ClaudeCode_my-saas-app.md</span>
+<span class="ok">✓  Turn #7 committed: [orchestra:claude:turn-7]</span>
+
+<span class="info">📋 Generating briefing for Orchids...</span>
+<span class="info">   ℹ  First time using Orchids on this project</span>
+<span class="info">   Generating full project overview from all 7 turns...</span>
+
+<span class="ok">✓  Briefing written to .orchestra/briefing.md</span>
+<span class="ok">✓  Full project context includes:</span>
+<span class="info">     • Project: SaaS dashboard app (React + Express + PostgreSQL)</span>
+<span class="info">     • Architecture: Claude set up structure + auth</span>
+<span class="info">     • UI: Lovable built dashboard with responsive sidebar</span>
+<span class="info">     • API: Codex built /users, /projects with Prisma ORM</span>
+<span class="info">     • Auth: JWT-based, login/register endpoints ready</span>
+<span class="info">     • Pending: rate limiter, email verification, login UI</span>
+
+<span class="ok">🔵 Orchids is now active — Turn #8</span>
+<span class="info">   Opening Orchids with project: my-saas-app</span>
+<span class="info">   Briefing copied to clipboard for pasting</span>
+
+<span class="prompt">orchestra $</span> <span class="cmd">_</span><span class="cursor" style="animation: blink 1s infinite;">▌</span>`
+    }
+  };
+
+  function switchAgent(name) {
+    document.querySelectorAll('.switch-btn').forEach(b => b.classList.remove('active-agent'));
+    event.currentTarget.classList.add('active-agent');
+    const output = document.getElementById('switchOutput');
+    output.innerHTML = agentData[name].html;
+  }
+
+  // ── Tabs ──
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+  }
+
+  // ── Nav active state ──
+  const sections = document.querySelectorAll('section');
+  const navLinks = document.querySelectorAll('nav ul li a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(l => {
+      l.classList.remove('active');
+      if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+    });
+  });
+
+  // ── Blink cursor ──
+  const style = document.createElement('style');
+  style.textContent = '@keyframes blink { 0%,50% { opacity:1; } 51%,100% { opacity:0; } }';
+  document.head.appendChild(style);
+</script>
+
+</body>
+</html>

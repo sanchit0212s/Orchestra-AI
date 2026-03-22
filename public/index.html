@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orchestra AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.min.css">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a2e;
+    --surface: #16162a;
+    --surface2: #1e1e36;
+    --border: #2a2a4a;
+    --border2: #3a3a5a;
+    --text: #e8e8f0;
+    --text2: #9090b0;
+    --text3: #6a6a8a;
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --green-bg: rgba(52,211,153,.1);
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --blue: #60a5fa;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
+
+  /* ── LAYOUT ── */
+  .app { display:flex; height:100vh; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width:250px; min-width:250px;
+    background:var(--bg2);
+    border-right:1px solid var(--border);
+    display:flex; flex-direction:column;
+    overflow-y:auto;
+  }
+  .sidebar-header {
+    padding:1.2rem 1rem;
+    border-bottom:1px solid var(--border);
+  }
+  .logo {
+    font-weight:800; font-size:1.15rem;
+    background:linear-gradient(135deg,var(--accent),var(--pink));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .logo-sub { font-size:.65rem; color:var(--text3); letter-spacing:.05em; text-transform:uppercase; margin-top:.2rem; }
+
+  .section-title {
+    padding:.8rem 1rem .3rem;
+    font-size:.6rem; font-weight:700; color:var(--text3);
+    text-transform:uppercase; letter-spacing:.1em;
+  }
+
+  .sidebar-btn {
+    display:flex; align-items:center; gap:.6rem;
+    padding:.55rem 1rem;
+    color:var(--text2); cursor:pointer;
+    font-size:.8rem; font-weight:500;
+    transition:all .15s;
+    border:none; background:none; width:100%; text-align:left;
+    font-family:inherit;
+  }
+  .sidebar-btn:hover { background:rgba(124,92,252,.06); color:var(--text); }
+  .sidebar-btn.active { background:rgba(124,92,252,.1); color:var(--accent2); border-left:3px solid var(--accent); }
+  .sidebar-btn .icon { font-size:.9rem; width:18px; text-align:center; }
+
+  .agent-item {
+    display:flex; align-items:center; gap:.5rem;
+    padding:.45rem 1rem .45rem 1.8rem;
+    font-size:.78rem; color:var(--text2);
+    cursor:pointer; transition:all .15s;
+  }
+  .agent-item:hover { color:var(--text); background:rgba(255,255,255,.02); }
+  .agent-item.active-agent { color:var(--green); font-weight:600; }
+  .agent-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .agent-dot.live { animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 currentColor} 50%{opacity:.6} }
+
+  .sidebar-footer {
+    margin-top:auto;
+    padding:.8rem 1rem;
+    border-top:1px solid var(--border);
+    font-size:.65rem; color:var(--text3);
+  }
+
+  /* ── MAIN AREA ── */
+  .main-area { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    height:44px; min-height:44px;
+    background:var(--bg2);
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 1rem;
+  }
+  .topbar-left { display:flex; align-items:center; gap:.8rem; }
+  .topbar-project { font-weight:600; font-size:.85rem; }
+  .topbar-agent {
+    font-size:.7rem; padding:.2rem .6rem;
+    border-radius:4px; font-weight:600;
+  }
+  .topbar-turn { font-size:.7rem; color:var(--text3); }
+  .topbar-right { display:flex; align-items:center; gap:.4rem; }
+
+  .btn {
+    padding:.35rem .7rem;
+    border-radius:6px;
+    font-size:.72rem; font-weight:600;
+    cursor:pointer; border:1px solid var(--border);
+    background:var(--surface); color:var(--text2);
+    font-family:inherit; transition:all .15s;
+    display:flex; align-items:center; gap:.3rem;
+  }
+  .btn:hover { border-color:var(--border2); color:var(--text); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.primary:hover { background:#6a4ce0; }
+  .btn.save { background:rgba(52,211,153,.15); border-color:var(--green); color:var(--green); }
+  .btn.save:hover { background:rgba(52,211,153,.25); }
+  .btn.danger { background:rgba(248,113,113,.1); border-color:var(--red); color:var(--red); }
+  .btn.danger:hover { background:rgba(248,113,113,.2); }
+
+  /* ── WORKSPACE ── */
+  .workspace { flex:1; display:flex; overflow:hidden; }
+
+  /* ── TERMINAL + BOTTOM PANEL ── */
+  .center-panel { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+
+  .terminal-container {
+    flex:1;
+    background:#0d0d0d;
+    position:relative;
+    overflow:hidden;
+  }
+  .terminal-container .xterm { height:100%; }
+  .terminal-placeholder {
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    height:100%; color:var(--text3); text-align:center;
+    padding:2rem;
+  }
+  .terminal-placeholder .big-icon { font-size:3.5rem; margin-bottom:1rem; opacity:.5; }
+  .terminal-placeholder h3 { color:var(--text2); margin-bottom:.4rem; font-size:1rem; }
+  .terminal-placeholder p { font-size:.8rem; max-width:350px; line-height:1.5; }
+
+  /* ── BOTTOM PANEL (Register/Diary viewer) ── */
+  .bottom-panel {
+    height:200px; min-height:40px;
+    background:var(--bg2);
+    border-top:1px solid var(--border);
+    display:flex; flex-direction:column;
+  }
+  .bottom-panel.collapsed { height:32px; min-height:32px; }
+  .bottom-tabs {
+    display:flex; align-items:center;
+    height:32px; min-height:32px;
+    border-bottom:1px solid var(--border);
+    padding:0 .5rem;
+    gap:0;
+  }
+  .bottom-tab {
+    padding:.3rem .8rem;
+    font-size:.7rem; font-weight:500;
+    color:var(--text3); cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:all .15s;
+  }
+  .bottom-tab:hover { color:var(--text2); }
+  .bottom-tab.active { color:var(--accent2); border-bottom-color:var(--accent); }
+  .bottom-toggle {
+    margin-left:auto;
+    font-size:.7rem; color:var(--text3);
+    cursor:pointer; padding:.2rem .5rem;
+  }
+  .bottom-toggle:hover { color:var(--text); }
+  .bottom-content {
+    flex:1; overflow-y:auto; padding:.8rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.75rem; line-height:1.6;
+    color:var(--text2);
+    white-space:pre-wrap;
+  }
+  .bottom-panel.collapsed .bottom-content { display:none; }
+
+  /* ── RIGHT PANEL (Preview) ── */
+  .right-panel {
+    width:420px; min-width:200px;
+    background:var(--bg2);
+    border-left:1px solid var(--border);
+    display:flex; flex-direction:column;
+  }
+  .right-panel.collapsed { width:36px; min-width:36px; }
+  .preview-header {
+    height:36px; min-height:36px;
+    display:flex; align-items:center;
+    padding:0 .6rem;
+    border-bottom:1px solid var(--border);
+    gap:.4rem;
+  }
+  .preview-header .title { font-size:.7rem; font-weight:600; color:var(--text2); }
+  .preview-url {
+    flex:1;
+    background:var(--bg3);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:.15rem .5rem;
+    font-size:.65rem;
+    color:var(--text2);
+    font-family:'JetBrains Mono',monospace;
+    outline:none;
+  }
+  .preview-url:focus { border-color:var(--accent); }
+  .preview-reload {
+    background:none; border:none;
+    color:var(--text3); cursor:pointer;
+    font-size:.85rem; padding:.2rem;
+  }
+  .preview-reload:hover { color:var(--text); }
+  .preview-toggle {
+    background:none; border:none;
+    color:var(--text3); cursor:pointer;
+    font-size:.75rem; padding:.2rem;
+    writing-mode:vertical-rl;
+  }
+  .preview-frame {
+    flex:1;
+    border:none;
+    background:#fff;
+  }
+  .preview-placeholder {
+    flex:1;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    color:var(--text3); text-align:center;
+    padding:1.5rem;
+  }
+  .preview-placeholder .icon { font-size:2rem; margin-bottom:.5rem; opacity:.4; }
+  .preview-placeholder p { font-size:.72rem; line-height:1.5; }
+  .right-panel.collapsed .preview-header .title,
+  .right-panel.collapsed .preview-url,
+  .right-panel.collapsed .preview-reload,
+  .right-panel.collapsed .preview-frame,
+  .right-panel.collapsed .preview-placeholder { display:none; }
+  .right-panel.collapsed .preview-header { justify-content:center; border:none; height:100%; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position:fixed; top:0; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,.7);
+    display:flex; align-items:center; justify-content:center;
+    z-index:100;
+  }
+  .modal-overlay.hidden { display:none; }
+  .modal {
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    width:560px; max-width:90vw;
+    max-height:85vh;
+    overflow-y:auto;
+    padding:2rem;
+  }
+  .modal h2 {
+    font-size:1.2rem; margin-bottom:.3rem;
+    background:linear-gradient(135deg,var(--accent),var(--pink));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .modal .subtitle { font-size:.8rem; color:var(--text3); margin-bottom:1.5rem; }
+  .form-group { margin-bottom:1.2rem; }
+  .form-group label {
+    display:block; font-size:.75rem; font-weight:600;
+    color:var(--text2); margin-bottom:.4rem;
+  }
+  .form-group input, .form-group textarea {
+    width:100%; padding:.6rem .8rem;
+    background:var(--bg3); border:1px solid var(--border);
+    border-radius:6px; color:var(--text);
+    font-family:inherit; font-size:.82rem;
+    outline:none; transition:border .15s;
+  }
+  .form-group input:focus, .form-group textarea:focus { border-color:var(--accent); }
+  .form-group textarea { min-height:120px; resize:vertical; line-height:1.5; }
+  .form-group .hint { font-size:.65rem; color:var(--text3); margin-top:.3rem; }
+  .modal-actions { display:flex; justify-content:flex-end; gap:.5rem; margin-top:1.5rem; }
+
+  /* ── SWITCH AGENT MODAL ── */
+  .agent-pick-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin:1rem 0; }
+  .agent-pick-card {
+    background:var(--surface);
+    border:2px solid var(--border);
+    border-radius:10px;
+    padding:1rem;
+    cursor:pointer;
+    transition:all .15s;
+    text-align:center;
+  }
+  .agent-pick-card:hover { border-color:var(--border2); transform:translateY(-2px); }
+  .agent-pick-card.selected { border-color:var(--accent); background:rgba(124,92,252,.08); }
+  .agent-pick-card.disabled { opacity:.4; cursor:not-allowed; }
+  .agent-pick-avatar {
+    width:40px; height:40px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:.8rem; color:#fff;
+    margin:0 auto .5rem;
+  }
+  .agent-pick-name { font-size:.8rem; font-weight:600; }
+  .agent-pick-sub { font-size:.6rem; color:var(--text3); margin-top:.2rem; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--border2); }
+
+  /* ── TOAST ── */
+  .toast {
+    position:fixed; bottom:1.5rem; right:1.5rem;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; padding:.7rem 1rem;
+    font-size:.78rem; color:var(--text);
+    z-index:200;
+    animation:slideUp .3s ease;
+    max-width:350px;
+  }
+  .toast.success { border-color:var(--green); }
+  .toast.error { border-color:var(--red); }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">Orchestra AI</div>
+      <div class="logo-sub">Agent Orchestrator</div>
+    </div>
+
+    <div class="section-title">Workspace</div>
+    <button class="sidebar-btn" onclick="showNewProjectModal()">
+      <span class="icon">+</span> New Project
+    </button>
+    <button class="sidebar-btn" onclick="showOpenProjectModal()">
+      <span class="icon">&#128194;</span> Open Project
+    </button>
+
+    <div class="section-title">Current Project</div>
+    <div id="sidebarProject" style="padding:.3rem 1rem;font-size:.78rem;color:var(--text3);">No project open</div>
+
+    <div class="section-title">Agents</div>
+    <div id="sidebarAgents"></div>
+
+    <div class="section-title">Views</div>
+    <button class="sidebar-btn" onclick="showBottomTab('register')">
+      <span class="icon">&#128214;</span> Register
+    </button>
+    <button class="sidebar-btn" onclick="showBottomTab('brief')">
+      <span class="icon">&#128196;</span> Project Brief
+    </button>
+    <button class="sidebar-btn" onclick="showBottomTab('diary')">
+      <span class="icon">&#128221;</span> Agent Diary
+    </button>
+
+    <div class="sidebar-footer">
+      Orchestra AI v2.0<br>
+      Local-only &middot; No cloud
+    </div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-project" id="topbarProject">No Project</span>
+        <span class="topbar-agent" id="topbarAgent" style="display:none;"></span>
+        <span class="topbar-turn" id="topbarTurn"></span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn save" id="btnSave" onclick="saveProgress()" style="display:none;">
+          &#128190; Save Progress
+        </button>
+        <button class="btn" id="btnSwitch" onclick="showSwitchModal()" style="display:none;">
+          &#8644; Switch Agent
+        </button>
+        <button class="btn danger" id="btnStop" onclick="stopAgent()" style="display:none;">
+          &#9632; Stop Agent
+        </button>
+      </div>
+    </div>
+
+    <!-- WORKSPACE -->
+    <div class="workspace">
+      <!-- CENTER: Terminal + Bottom Panel -->
+      <div class="center-panel">
+        <div class="terminal-container" id="terminalContainer">
+          <div class="terminal-placeholder" id="terminalPlaceholder">
+            <div class="big-icon">&#127925;</div>
+            <h3>Welcome to Orchestra AI</h3>
+            <p>Create or open a project, then select an agent to start working. The agent will appear right here in this terminal.</p>
+          </div>
+          <div id="terminal" style="height:100%;display:none;"></div>
+        </div>
+
+        <!-- BOTTOM PANEL -->
+        <div class="bottom-panel" id="bottomPanel">
+          <div class="bottom-tabs">
+            <div class="bottom-tab active" data-tab="register" onclick="switchBottomTab('register')">Register</div>
+            <div class="bottom-tab" data-tab="brief" onclick="switchBottomTab('brief')">Project Brief</div>
+            <div class="bottom-tab" data-tab="diary" onclick="switchBottomTab('diary')">Agent Diary</div>
+            <div class="bottom-tab" data-tab="turns" onclick="switchBottomTab('turns')">Turn History</div>
+            <div class="bottom-toggle" onclick="toggleBottomPanel()">&#9650; Toggle</div>
+          </div>
+          <div class="bottom-content" id="bottomContent">Select a project to view files.</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Preview Panel -->
+      <div class="right-panel" id="rightPanel">
+        <div class="preview-header">
+          <span class="title">Preview</span>
+          <input class="preview-url" id="previewUrl" value="http://localhost:3000" placeholder="http://localhost:3000">
+          <button class="preview-reload" onclick="reloadPreview()" title="Reload">&#8635;</button>
+          <button class="preview-toggle" onclick="togglePreview()" title="Toggle preview">&#9664;</button>
+        </div>
+        <div class="preview-placeholder" id="previewPlaceholder">
+          <div class="icon">&#128065;</div>
+          <p>Preview panel shows your running app.<br>Enter a URL above and click reload.<br>Your agents' work will appear here.</p>
+        </div>
+        <iframe class="preview-frame" id="previewFrame" style="display:none;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal-overlay hidden" id="newProjectModal">
+  <div class="modal">
+    <h2>New Project</h2>
+    <div class="subtitle">Set up a new Orchestra workspace</div>
+
+    <div class="form-group">
+      <label>Project Name</label>
+      <input type="text" id="projectName" placeholder="e.g. Divine Arts Theme">
+    </div>
+
+    <div class="form-group">
+      <label>Project Directory</label>
+      <input type="text" id="projectDir" placeholder="e.g. /Users/you/projects/divine-arts">
+      <div class="hint">Full path where the project files will live. Will be created if it doesn't exist.</div>
+    </div>
+
+    <div class="form-group">
+      <label>Project Brief</label>
+      <textarea id="projectBrief" placeholder="Describe the project in detail. What are you building? What's the tech stack? What are the requirements? What's the vision?&#10;&#10;The more detail you provide, the better your AI agents will understand the project."></textarea>
+      <div class="hint">This is the master brief that all agents will read. You can update it later.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('newProjectModal')">Cancel</button>
+      <button class="btn primary" onclick="createProject()">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- OPEN PROJECT MODAL -->
+<div class="modal-overlay hidden" id="openProjectModal">
+  <div class="modal">
+    <h2>Open Project</h2>
+    <div class="subtitle">Select a previous Orchestra project or enter a directory</div>
+
+    <div id="projectList" style="margin:1rem 0;"></div>
+
+    <div class="form-group">
+      <label>Or enter project directory</label>
+      <input type="text" id="openProjectDir" placeholder="/path/to/project">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('openProjectModal')">Cancel</button>
+      <button class="btn primary" onclick="openProjectFromInput()">Open</button>
+    </div>
+  </div>
+</div>
+
+<!-- SWITCH AGENT MODAL -->
+<div class="modal-overlay hidden" id="switchModal">
+  <div class="modal">
+    <h2>Switch Agent</h2>
+    <div class="subtitle">Choose the next agent to work on the project</div>
+    <div class="agent-pick-grid" id="agentPickGrid"></div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.8rem;margin:1rem 0;">
+      <div style="font-size:.72rem;color:var(--orange);font-weight:600;margin-bottom:.3rem;">&#9888; Before switching</div>
+      <div style="font-size:.72rem;color:var(--text2);">Click "Save Progress" first to ensure the current agent updates the register and diary while it still has credits.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('switchModal')">Cancel</button>
+      <button class="btn primary" id="switchConfirmBtn" onclick="confirmSwitch()" disabled>Switch Agent</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.min.js"></script>
+
+<script>
+// ── State ──
+let activeProject = null;   // { name, directory }
+let activeAgent = null;      // agent config
+let agents = [];
+let selectedSwitchAgent = null;
+let ws = null;
+let term = null;
+let fitAddon = null;
+let currentBottomTab = 'register';
+
+// ── Init ──
+async function init() {
+  agents = await api('/api/agents');
+  renderSidebarAgents();
+  connectWebSocket();
+}
+
+// ── API ──
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...opts.headers },
+  });
+  if (opts.text) return res.text();
+  return res.json();
+}
+
+// ── WebSocket ──
+function connectWebSocket() {
+  const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${protocol}//${location.host}`);
+
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+
+    if (msg.type === 'output') {
+      if (term) term.write(msg.data);
+    }
+
+    if (msg.type === 'agent-exited') {
+      toast(`${msg.agent} exited (Turn #${msg.turn})`, 'info');
+      activeAgent = null;
+      updateUI();
+    }
+
+    if (msg.type === 'init' && msg.hasActiveAgent) {
+      // Reconnecting to an active session
+      activeAgent = agents.find(a => a.name === msg.agent);
+      updateUI();
+      showTerminal();
+    }
+  };
+
+  ws.onclose = () => {
+    setTimeout(connectWebSocket, 2000);
+  };
+}
+
+function sendInput(data) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'input', data }));
+  }
+}
+
+function sendResize(cols, rows) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'resize', cols, rows }));
+  }
+}
+
+// ── Terminal ──
+function initTerminal() {
+  if (term) return;
+
+  const container = document.getElementById('terminal');
+  term = new window.Terminal({
+    theme: {
+      background: '#0d0d0d',
+      foreground: '#e8e8f0',
+      cursor: '#a78bfa',
+      selectionBackground: 'rgba(124,92,252,0.3)',
+      black: '#0d0d0d',
+      red: '#f87171',
+      green: '#34d399',
+      yellow: '#fbbf24',
+      blue: '#60a5fa',
+      magenta: '#a78bfa',
+      cyan: '#22d3ee',
+      white: '#e8e8f0',
+    },
+    fontFamily: "'JetBrains Mono', monospace",
+    fontSize: 13,
+    cursorBlink: true,
+    cursorStyle: 'bar',
+    allowProposedApi: true,
+  });
+
+  fitAddon = new window.FitAddon.FitAddon();
+  term.loadAddon(fitAddon);
+  term.open(container);
+  fitAddon.fit();
+
+  term.onData(data => sendInput(data));
+
+  // Resize handling
+  const ro = new ResizeObserver(() => {
+    if (fitAddon) {
+      fitAddon.fit();
+      sendResize(term.cols, term.rows);
+    }
+  });
+  ro.observe(container);
+}
+
+function showTerminal() {
+  document.getElementById('terminalPlaceholder').style.display = 'none';
+  document.getElementById('terminal').style.display = 'block';
+  if (!term) initTerminal();
+  setTimeout(() => fitAddon && fitAddon.fit(), 100);
+}
+
+function resetTerminal() {
+  if (term) {
+    term.clear();
+    term.reset();
+  }
+}
+
+// ── Project Management ──
+function showNewProjectModal() {
+  document.getElementById('newProjectModal').classList.remove('hidden');
+  document.getElementById('projectName').focus();
+}
+
+async function showOpenProjectModal() {
+  const projects = await api('/api/projects');
+  const list = document.getElementById('projectList');
+
+  if (projects.length === 0) {
+    list.innerHTML = '<div style="color:var(--text3);font-size:.8rem;padding:.5rem 0;">No previous projects found.</div>';
+  } else {
+    list.innerHTML = projects.map(p => `
+      <div class="agent-item" onclick="openProject('${p.directory.replace(/'/g, "\\'")}')">
+        <span class="agent-dot" style="background:var(--accent);"></span>
+        <div>
+          <div style="font-weight:600;font-size:.8rem;">${p.name}</div>
+          <div style="font-size:.65rem;color:var(--text3);">${p.directory}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('openProjectModal').classList.remove('hidden');
+}
+
+async function createProject() {
+  const name = document.getElementById('projectName').value.trim();
+  const directory = document.getElementById('projectDir').value.trim();
+  const brief = document.getElementById('projectBrief').value.trim();
+
+  if (!name || !directory || !brief) {
+    toast('Please fill in all fields', 'error');
+    return;
+  }
+
+  try {
+    await api('/api/projects', {
+      method: 'POST',
+      body: JSON.stringify({ name, directory, brief }),
+    });
+
+    activeProject = { name, directory };
+    closeModal('newProjectModal');
+    updateUI();
+    loadBottomContent();
+    toast(`Project "${name}" created!`, 'success');
+  } catch (err) {
+    toast('Error creating project: ' + err.message, 'error');
+  }
+}
+
+async function openProject(directory) {
+  const state = await api(`/api/state?dir=${encodeURIComponent(directory)}`);
+  if (!state) {
+    toast('Not an Orchestra project', 'error');
+    return;
+  }
+
+  activeProject = { name: state.projectName, directory };
+  closeModal('openProjectModal');
+  updateUI();
+  loadBottomContent();
+  toast(`Opened "${state.projectName}"`, 'success');
+}
+
+function openProjectFromInput() {
+  const dir = document.getElementById('openProjectDir').value.trim();
+  if (dir) openProject(dir);
+}
+
+// ── Agent Management ──
+async function launchAgent(agentId) {
+  if (!activeProject) {
+    toast('Open a project first', 'error');
+    return;
+  }
+
+  const agent = agents.find(a => a.id === agentId);
+  if (!agent) return;
+
+  showTerminal();
+  resetTerminal();
+
+  try {
+    const result = await api('/api/launch', {
+      method: 'POST',
+      body: JSON.stringify({ agentId, projectDir: activeProject.directory }),
+    });
+
+    activeAgent = agent;
+    updateUI();
+    toast(`${agent.name} started (Turn #${result.turn})`, 'success');
+  } catch (err) {
+    toast('Error launching agent: ' + err.message, 'error');
+  }
+}
+
+async function stopAgent() {
+  if (!activeAgent) return;
+
+  try {
+    await api('/api/stop', { method: 'POST' });
+    toast(`${activeAgent.name} stopped`, 'info');
+    activeAgent = null;
+    updateUI();
+  } catch (err) {
+    toast('Error stopping agent: ' + err.message, 'error');
+  }
+}
+
+async function saveProgress() {
+  try {
+    await api('/api/save', { method: 'POST' });
+    toast('Save command sent to agent', 'success');
+  } catch (err) {
+    toast('Error sending save command', 'error');
+  }
+}
+
+function showSwitchModal() {
+  const grid = document.getElementById('agentPickGrid');
+  selectedSwitchAgent = null;
+  document.getElementById('switchConfirmBtn').disabled = true;
+
+  grid.innerHTML = agents.map(a => {
+    const isActive = activeAgent && activeAgent.id === a.id;
+    return `
+      <div class="agent-pick-card ${isActive ? 'disabled' : ''}"
+           onclick="${isActive ? '' : `selectSwitchAgent('${a.id}')`}"
+           data-agent="${a.id}">
+        <div class="agent-pick-avatar" style="background:${a.color};">${a.shortName}</div>
+        <div class="agent-pick-name">${a.name}</div>
+        <div class="agent-pick-sub">${isActive ? 'Currently Active' : a.strengths.slice(0, 2).join(', ')}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('switchModal').classList.remove('hidden');
+}
+
+function selectSwitchAgent(agentId) {
+  selectedSwitchAgent = agentId;
+  document.querySelectorAll('.agent-pick-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.agent === agentId);
+  });
+  document.getElementById('switchConfirmBtn').disabled = false;
+}
+
+async function confirmSwitch() {
+  if (!selectedSwitchAgent || !activeProject) return;
+
+  closeModal('switchModal');
+  showTerminal();
+  resetTerminal();
+
+  try {
+    const result = await api('/api/switch', {
+      method: 'POST',
+      body: JSON.stringify({ agentId: selectedSwitchAgent, projectDir: activeProject.directory }),
+    });
+
+    activeAgent = agents.find(a => a.id === selectedSwitchAgent);
+    updateUI();
+    toast(`Switched to ${activeAgent.name} (Turn #${result.turn})`, 'success');
+  } catch (err) {
+    toast('Error switching agent: ' + err.message, 'error');
+  }
+}
+
+// ── UI Updates ──
+function updateUI() {
+  // Topbar
+  document.getElementById('topbarProject').textContent = activeProject ? activeProject.name : 'No Project';
+
+  const agentBadge = document.getElementById('topbarAgent');
+  if (activeAgent) {
+    agentBadge.style.display = '';
+    agentBadge.textContent = activeAgent.name;
+    agentBadge.style.background = activeAgent.color + '22';
+    agentBadge.style.color = activeAgent.color;
+  } else {
+    agentBadge.style.display = 'none';
+  }
+
+  // Buttons
+  document.getElementById('btnSave').style.display = activeAgent ? '' : 'none';
+  document.getElementById('btnSwitch').style.display = activeProject ? '' : 'none';
+  document.getElementById('btnStop').style.display = activeAgent ? '' : 'none';
+
+  // Sidebar project
+  document.getElementById('sidebarProject').innerHTML = activeProject
+    ? `<div style="font-weight:600;color:var(--text);">${activeProject.name}</div><div style="font-size:.65rem;color:var(--text3);margin-top:.1rem;word-break:break-all;">${activeProject.directory}</div>`
+    : 'No project open';
+
+  // Sidebar agents
+  renderSidebarAgents();
+}
+
+function renderSidebarAgents() {
+  const container = document.getElementById('sidebarAgents');
+  container.innerHTML = agents.map(a => {
+    const isActive = activeAgent && activeAgent.id === a.id;
+    return `
+      <div class="agent-item ${isActive ? 'active-agent' : ''}"
+           onclick="${activeProject && !activeAgent ? `launchAgent('${a.id}')` : isActive ? '' : `showSwitchModal()`}">
+        <span class="agent-dot ${isActive ? 'live' : ''}" style="background:${isActive ? 'var(--green)' : a.color};${isActive ? 'color:var(--green)' : ''}"></span>
+        <span>${a.name} ${isActive ? '(active)' : ''}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Bottom Panel ──
+function toggleBottomPanel() {
+  document.getElementById('bottomPanel').classList.toggle('collapsed');
+  setTimeout(() => fitAddon && fitAddon.fit(), 200);
+}
+
+function switchBottomTab(tab) {
+  currentBottomTab = tab;
+  document.querySelectorAll('.bottom-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  loadBottomContent();
+}
+
+function showBottomTab(tab) {
+  const panel = document.getElementById('bottomPanel');
+  panel.classList.remove('collapsed');
+  switchBottomTab(tab);
+  setTimeout(() => fitAddon && fitAddon.fit(), 200);
+}
+
+async function loadBottomContent() {
+  const content = document.getElementById('bottomContent');
+  if (!activeProject) {
+    content.textContent = 'No project open.';
+    return;
+  }
+
+  const dir = activeProject.directory;
+
+  try {
+    let text = '';
+    switch (currentBottomTab) {
+      case 'register':
+        text = await api(`/api/files?dir=${encodeURIComponent(dir)}&file=REGISTER.md`, { text: true });
+        break;
+      case 'brief':
+        text = await api(`/api/files?dir=${encodeURIComponent(dir)}&file=PROJECT_BRIEF.md`, { text: true });
+        break;
+      case 'diary':
+        if (activeAgent) {
+          const diaryName = `diaries/${activeAgent.name.replace(/\s+/g, '')}_DIARY.md`;
+          text = await api(`/api/files?dir=${encodeURIComponent(dir)}&file=${encodeURIComponent(diaryName)}`, { text: true });
+        } else {
+          // Show all diaries concatenated
+          let all = '';
+          for (const a of agents) {
+            const name = `diaries/${a.name.replace(/\s+/g, '')}_DIARY.md`;
+            try {
+              const d = await api(`/api/files?dir=${encodeURIComponent(dir)}&file=${encodeURIComponent(name)}`, { text: true });
+              all += d + '\n\n';
+            } catch {}
+          }
+          text = all || 'No diaries yet.';
+        }
+        break;
+      case 'turns':
+        const state = await api(`/api/state?dir=${encodeURIComponent(dir)}`);
+        if (state && state.turns) {
+          text = state.turns.map(t =>
+            `Turn #${t.turn} | ${t.agentName} | ${t.status}\nStarted: ${new Date(t.startedAt).toLocaleString()}\nEnded: ${t.endedAt ? new Date(t.endedAt).toLocaleString() : 'ongoing'}\n`
+          ).join('\n---\n\n');
+        } else {
+          text = 'No turns recorded.';
+        }
+        break;
+    }
+    content.textContent = text;
+  } catch (err) {
+    content.textContent = 'Could not load file: ' + err.message;
+  }
+}
+
+// Auto-refresh bottom panel every 15 seconds
+setInterval(() => {
+  if (activeProject) loadBottomContent();
+}, 15000);
+
+// ── Preview Panel ──
+function togglePreview() {
+  const panel = document.getElementById('rightPanel');
+  panel.classList.toggle('collapsed');
+  setTimeout(() => fitAddon && fitAddon.fit(), 200);
+}
+
+function reloadPreview() {
+  const url = document.getElementById('previewUrl').value;
+  const frame = document.getElementById('previewFrame');
+  const placeholder = document.getElementById('previewPlaceholder');
+
+  if (url) {
+    frame.src = url;
+    frame.style.display = 'block';
+    placeholder.style.display = 'none';
+  }
+}
+
+document.getElementById('previewUrl').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') reloadPreview();
+});
+
+// ── Modals ──
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.add('hidden');
+  });
+});
+
+// ── Toast ──
+function toast(message, type = 'info') {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+
+  const div = document.createElement('div');
+  div.className = `toast ${type}`;
+  div.textContent = message;
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 4000);
+}
+
+// ── Start ──
+init();
+</script>
+</body>
+</html>

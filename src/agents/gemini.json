@@ -1,0 +1,13 @@
+{
+  "id": "gemini-cli",
+  "name": "Gemini CLI",
+  "shortName": "GM",
+  "color": "#60a5fa",
+  "command": "gemini",
+  "instructionFile": "GEMINI.md",
+  "strengths": ["Full-Stack", "Research", "Web Fetching", "Prototyping", "Multi-modal"],
+  "description": "Google's CLI coding agent. Strong at full-stack prototyping, research, and multi-modal tasks.",
+  "type": "cli",
+  "installCheck": "gemini --version",
+  "website": "https://geminicli.com"
+}

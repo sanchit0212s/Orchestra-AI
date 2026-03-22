@@ -1,0 +1,27 @@
+{
+  "name": "orchestra-ai",
+  "version": "1.0.0",
+  "description": "AI Agent Orchestrator — one project, multiple AI brains, seamless handoffs",
+  "main": "bin/orchestra.js",
+  "bin": {
+    "orchestra": "./bin/orchestra.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "cli": "node bin/orchestra.js"
+  },
+  "keywords": [
+    "ai",
+    "orchestrator",
+    "claude",
+    "codex",
+    "gemini",
+    "cli"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "node-pty": "^1.2.0-beta.12",
+    "ws": "^8.20.0"
+  }
+}
